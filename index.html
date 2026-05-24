@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Auction Records Dashboard</title>
+    <link rel="stylesheet" href="styles.css?v=council-trends-20260524" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>Auction Records Dashboard</h1>
+        <p id="snapshotMeta">Loading latest snapshot...</p>
+      </div>
+      <button id="reloadButton" class="primary-button" type="button">Refresh</button>
+    </header>
+
+    <main>
+      <section class="purpose-panel" aria-labelledby="purposeHeading">
+        <div class="purpose-copy">
+          <span class="eyebrow">Personal property-buying research</span>
+          <h2 id="purposeHeading">Purpose / How to read this</h2>
+          <p>
+            This dashboard uses saved auction records to help decide which areas are worth watching,
+            whether the market looks hotter or cooler, whether recent prices look reasonable in our own data,
+            and where available convenience and distance data adds useful context.
+          </p>
+          <p>
+            Use it as a practical watchlist and discussion tool, not as a valuation report.
+          </p>
+        </div>
+        <div class="presentation-stats" aria-label="Current dashboard status">
+          <div class="presentation-stat">
+            <span>Snapshot</span>
+            <strong id="presentationSnapshot">Loading...</strong>
+            <small id="presentationSnapshotDetail">Latest local build</small>
+          </div>
+          <div class="presentation-stat">
+            <span>Saved records</span>
+            <strong id="presentationRecordCount">Loading...</strong>
+            <small id="presentationRecordDetail">Property-level auction rows</small>
+          </div>
+          <div class="presentation-stat">
+            <span>Distance context</span>
+            <strong id="presentationDistanceCoverage">Loading...</strong>
+            <small>Supplementary only</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="presentation-notes" aria-label="How to interpret the dashboard">
+        <article class="note-card">
+          <h2>Simple analytical frame</h2>
+          <p>
+            For this version, focus on area watchlists, market trend direction, rough price interpretation
+            from saved auction records, and basic convenience context where distance data exists.
+          </p>
+        </article>
+        <article class="note-card">
+          <h2>Data sources</h2>
+          <p>
+            Domain/source summary rows are market-level totals. The saved property records are individual
+            auction rows. They are useful side by side, but they should not be forced to reconcile exactly.
+          </p>
+          <p id="sourceFreshnessNote">Source freshness will load with the dashboard data.</p>
+        </article>
+        <article class="note-card limitations-card">
+          <h2>Current limitations</h2>
+          <ul>
+            <li>Distance data is incomplete and should be treated as supplementary.</li>
+            <li>Price interpretation is based on available auction/sold records, not internet valuations.</li>
+            <li>Some records have missing prices or incomplete metadata.</li>
+            <li>Trend analysis is currently limited by the available history.</li>
+            <li>April backfill may be considered later only if needed for a better trend baseline.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="controls" aria-label="Auction filters">
+        <label>
+          City
+          <select id="cityFilter">
+            <option value="ALL">All cities</option>
+          </select>
+        </label>
+        <label>
+          Auction month
+          <select id="auctionMonthFilter">
+            <option value="ALL">All auction months</option>
+          </select>
+        </label>
+        <label>
+          Council
+          <select id="councilFilter">
+            <option value="ALL">All councils</option>
+          </select>
+        </label>
+        <label>
+          Result
+          <select id="outcomeFilter">
+            <option value="ALL">All results</option>
+          </select>
+        </label>
+        <label>
+          Dwelling
+          <select id="dwellingFilter">
+            <option value="ALL">All dwellings</option>
+          </select>
+        </label>
+        <label>
+          Search
+          <input id="searchFilter" type="search" placeholder="Address, suburb, council, agency" />
+        </label>
+        <label>
+          Train range
+          <select id="stationRangeFilter">
+            <option value="ANY">Any distance</option>
+            <option value="0-1">Within 1 km</option>
+            <option value="1-2">1-2 km</option>
+            <option value="2-5">2-5 km</option>
+            <option value="5+">5+ km</option>
+          </select>
+        </label>
+        <label>
+          Shopping range
+          <select id="shoppingRangeFilter">
+            <option value="ANY">Any distance</option>
+            <option value="0-1">Within 1 km</option>
+            <option value="1-2">1-2 km</option>
+            <option value="2-5">2-5 km</option>
+            <option value="5+">5+ km</option>
+          </select>
+        </label>
+        <label>
+          Groceries range
+          <select id="groceryRangeFilter">
+            <option value="ANY">Any distance</option>
+            <option value="0-1">Within 1 km</option>
+            <option value="1-2">1-2 km</option>
+            <option value="2-5">2-5 km</option>
+            <option value="5+">5+ km</option>
+          </select>
+        </label>
+        <label>
+          School range
+          <select id="schoolRangeFilter">
+            <option value="ANY">Any distance</option>
+            <option value="0-1">Within 1 km</option>
+            <option value="1-2">1-2 km</option>
+            <option value="2-5">2-5 km</option>
+            <option value="5+">5+ km</option>
+          </select>
+        </label>
+      </section>
+
+      <section id="summary" class="summary-grid" aria-label="Auction summary"></section>
+
+      <section class="panel">
+        <div id="auctionCards" class="auction-card-grid"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>City</th>
+                <th>Week</th>
+                <th>Clearance</th>
+                <th>Successful</th>
+                <th>Failed</th>
+                <th>Withdrawn</th>
+                <th>Reported / scheduled</th>
+                <th>Median price</th>
+              </tr>
+            </thead>
+            <tbody id="auctionRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Source Comparison</h2>
+            <p>Market-level source summaries are shown beside saved property records for context. They are different datasets and may not reconcile exactly.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>City / week</th>
+                <th>Clearance</th>
+                <th>Reported / scheduled</th>
+                <th>Sold / failed</th>
+                <th>Median</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="sourceComparisonRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Price Trends</h2>
+            <p id="priceTrendContext">Weekly sold-price metrics from saved auction snapshots.</p>
+          </div>
+        </div>
+        <div class="trend-grid">
+          <div class="trend-main">
+            <div id="trendChart" class="trend-chart" aria-label="Median sold price trend chart"></div>
+            <div class="trend-subheader">
+              <h3>Clearance & Sales Trends</h3>
+              <p id="marketTrendContext">Weekly clearance and sold-count trend from saved auction records.</p>
+            </div>
+            <div id="marketTrendChart" class="trend-chart" aria-label="Clearance rate and sold count trend chart"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Week</th>
+                    <th>Market</th>
+                    <th>Median</th>
+                    <th>P25 / P75</th>
+                    <th>Priced sold</th>
+                    <th>Result mix</th>
+                  </tr>
+                </thead>
+                <tbody id="priceTrendRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="suburbMovement" class="movement-list compact"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Auction Records</h2>
+            <p>Row-level results grouped by Domain result status.</p>
+          </div>
+          <div class="sort-controls" aria-label="Auction record sorting">
+            <label>
+              Sort by
+              <select id="sortField">
+                <option value="price">Price</option>
+                <option value="area">Area</option>
+                <option value="sold_month">Sold month</option>
+                <option value="buyer_fit">Buyer fit</option>
+                <option value="station_distance">Train distance</option>
+                <option value="shopping_distance">Shopping centre distance</option>
+                <option value="grocery_distance">Groceries distance</option>
+                <option value="school_distance">School distance</option>
+                <option value="suburb">Suburb</option>
+                <option value="council">Council</option>
+                <option value="address">Address</option>
+                <option value="dwelling_type">Dwelling</option>
+                <option value="bedrooms">Beds</option>
+                <option value="agency">Agency</option>
+              </select>
+            </label>
+            <label>
+              Direction
+              <select id="sortDirection">
+                <option value="desc">High to low / Z-A</option>
+                <option value="asc">Low to high / A-Z</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="auctionRecordSections" class="record-sections"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Source Freshness</h2>
+            <p>Input file timestamps and row counts for the data loaded into this static view.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Type</th>
+                <th>Rows</th>
+                <th>Status</th>
+                <th>Modified</th>
+              </tr>
+            </thead>
+            <tbody id="sourceRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js?v=council-trends-20260524"></script>
+  </body>
+</html>
