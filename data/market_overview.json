@@ -1,0 +1,1887 @@
+{
+  "cities": [
+    "Sydney",
+    "Melbourne"
+  ],
+  "definitions": {
+    "authority": {
+      "Breadth": "row-level distribution and localisation evidence",
+      "City Assessment": "qualitative rule over Market Tape, Price Condition, and Breadth; no score",
+      "Local Interpretation": "city-relative row-level diagnostics qualified by City Assessment",
+      "Market Tape": "Domain city summary",
+      "Price Condition": "clean disclosed sold-auction rows; Domain tape carried as context",
+      "Supply/Liquidity": "Domain summary for city measures; row-level for diagnostics"
+    },
+    "price_denominators": {
+      "current_disclosed_count": "sold rows with disclosed prices in the current window",
+      "current_sold_count": "sold auction rows in the current window",
+      "current_usable_price_count": "disclosed sold rows with good positive prices in the current window"
+    },
+    "price_segments": {
+      "All dwellings": "All sold-auction dwelling groups in the city, adjusted by dwelling x bedroom strata.",
+      "House": "Rows with dwelling_group=House, adjusted by bedroom strata.",
+      "Unit/Townhouse": "Rows with dwelling_group Unit/Apartment or Townhouse, adjusted by bedroom strata."
+    },
+    "windows": {
+      "current_window": "Trailing 4/8/12-week sold-auction window ending at week_end.",
+      "previous_window": "Immediately preceding non-overlapping window of the same length."
+    }
+  },
+  "framework_status": [
+    {
+      "detail": "Domain-summary regime + 4/8/12-week persistence.",
+      "layer": "1. Market Tape",
+      "status": "Shipped"
+    },
+    {
+      "detail": "v0.2 \u2014 supply volume, pass-in, withdrawal, postponement, M4 recurrence bands (auction segment only).",
+      "layer": "2. Auction Supply & Liquidity",
+      "status": "Partial"
+    },
+    {
+      "detail": "FHB context; national fallback until reproducible NSW/VIC state series are added.",
+      "layer": "3. Demand Participation",
+      "status": "Blocked by data source"
+    },
+    {
+      "detail": "Sold-auction medians + constant-mix 4/8/12-week confirmation, no price score.",
+      "layer": "4. Price Condition / Confirmation",
+      "status": "Shipped"
+    },
+    {
+      "detail": "Council / dwelling / council\u00d7dwelling breadth; restrained relative modifiers.",
+      "layer": "5. Breadth & Local Modifiers",
+      "status": "Shipped"
+    },
+    {
+      "detail": "Station/area/geocode collected, kept out of the signal layer (v2 decision).",
+      "layer": "6. Structural Suitability",
+      "status": "Deferred"
+    }
+  ],
+  "generated_at": "2026-07-10T06:59:19+00:00",
+  "guardrails": {
+    "city_first": true,
+    "no_fair_value": true,
+    "no_forecast": true,
+    "no_master_score": true,
+    "no_suburb_ranking": true
+  },
+  "latest_analytical_week": "2026-06-20",
+  "latest_imported_week": "2026-06-20",
+  "processed_lags_import": false,
+  "repo_commit": "2773b97",
+  "schema_version": "1.2",
+  "sections": {
+    "auction_supply_liquidity": {
+      "authority": "mixed (M1/M2/M3a Domain-authoritative; postponement + M4 recurrence row-level diagnostics)",
+      "available": true,
+      "cities": {
+        "Melbourne": {
+          "pass_in_rate_pct_12w": 38.5,
+          "postponement_rate_pct_rowlevel": 9.2,
+          "recurrence": {
+            "bands": {
+              "continuation": {
+                "count": 57,
+                "pct_of_eligible": 8.6
+              },
+              "delayed_relisting": {
+                "count": 5,
+                "pct_of_eligible": 0.8
+              },
+              "long_gap_recurrence": {
+                "count": 0,
+                "pct_of_eligible": 0
+              },
+              "short_relisting": {
+                "count": 15,
+                "pct_of_eligible": 2.3
+              }
+            },
+            "eligible_events": 661,
+            "identity_method": "normalised_address",
+            "insufficient_identity_count": 0,
+            "note": "Recurrence bands are descriptive, denominated on recurrence-eligible events; no combined score."
+          },
+          "scheduled": 881,
+          "supply_volume": {
+            "12w": 11740,
+            "4w": 3480,
+            "8w": 7716
+          },
+          "supply_vs_seasonal_norm_pct": {
+            "12w": 14.7,
+            "4w": -4.1,
+            "8w": 5.2
+          },
+          "withdrawal_rate_pct_12w": 9.6
+        },
+        "Sydney": {
+          "pass_in_rate_pct_12w": 29.8,
+          "postponement_rate_pct_rowlevel": 21.3,
+          "recurrence": {
+            "bands": {
+              "continuation": {
+                "count": 148,
+                "pct_of_eligible": 21.5
+              },
+              "delayed_relisting": {
+                "count": 9,
+                "pct_of_eligible": 1.3
+              },
+              "long_gap_recurrence": {
+                "count": 0,
+                "pct_of_eligible": 0
+              },
+              "short_relisting": {
+                "count": 19,
+                "pct_of_eligible": 2.8
+              }
+            },
+            "eligible_events": 688,
+            "identity_method": "normalised_address",
+            "insufficient_identity_count": 2,
+            "note": "Recurrence bands are descriptive, denominated on recurrence-eligible events; no combined score."
+          },
+          "scheduled": 865,
+          "supply_volume": {
+            "12w": 12149,
+            "4w": 3884,
+            "8w": 7840
+          },
+          "supply_vs_seasonal_norm_pct": {
+            "12w": 38.1,
+            "4w": 23.5,
+            "8w": 27.9
+          },
+          "withdrawal_rate_pct_12w": 17.8
+        }
+      },
+      "scope_note": "Auction segment only \u2014 NOT total listings, days-on-market, stale stock, or vendor discounting.",
+      "warnings": []
+    },
+    "breadth": {
+      "authority": "diagnostic (row-level breadth; distribution and localisation evidence)",
+      "available": true,
+      "cities": {
+        "Melbourne": {
+          "council": {
+            "candidate_segments": 50,
+            "confirmation": "broad_cooling",
+            "cooling_pct_unweighted": 83.3,
+            "cooling_pct_volume_weighted": 85.2,
+            "eligible_segments": 24,
+            "excluded_segments": 26,
+            "heating_pct_unweighted": 8.3,
+            "heating_pct_volume_weighted": 7.9
+          },
+          "council_dwelling": {
+            "candidate_segments": 131,
+            "confirmation": "broad_cooling",
+            "cooling_pct_unweighted": 82.6,
+            "cooling_pct_volume_weighted": 83.7,
+            "eligible_segments": 23,
+            "excluded_segments": 108,
+            "heating_pct_unweighted": 4.3,
+            "heating_pct_volume_weighted": 5.1
+          },
+          "dwelling_type": {
+            "candidate_segments": 4,
+            "confirmation": "broad_cooling",
+            "cooling_pct_unweighted": 100,
+            "cooling_pct_volume_weighted": 100,
+            "eligible_segments": 3,
+            "excluded_segments": 1,
+            "heating_pct_unweighted": 0,
+            "heating_pct_volume_weighted": 0
+          }
+        },
+        "Sydney": {
+          "council": {
+            "candidate_segments": 83,
+            "confirmation": "broad_cooling",
+            "cooling_pct_unweighted": 100,
+            "cooling_pct_volume_weighted": 100,
+            "eligible_segments": 22,
+            "excluded_segments": 61,
+            "heating_pct_unweighted": 0,
+            "heating_pct_volume_weighted": 0
+          },
+          "council_dwelling": {
+            "candidate_segments": 208,
+            "confirmation": "broad_cooling",
+            "cooling_pct_unweighted": 84.2,
+            "cooling_pct_volume_weighted": 90.1,
+            "eligible_segments": 19,
+            "excluded_segments": 189,
+            "heating_pct_unweighted": 0,
+            "heating_pct_volume_weighted": 0
+          },
+          "dwelling_type": {
+            "candidate_segments": 4,
+            "confirmation": "broad_cooling",
+            "cooling_pct_unweighted": 100,
+            "cooling_pct_volume_weighted": 100,
+            "eligible_segments": 4,
+            "excluded_segments": 0,
+            "heating_pct_unweighted": 0,
+            "heating_pct_volume_weighted": 0
+          }
+        }
+      },
+      "warnings": []
+    },
+    "city_assessment": {
+      "authority": "formal qualitative synthesis rule (non-numeric; no score or weights)",
+      "available": true,
+      "cities": {
+        "Melbourne": {
+          "assessment_explanation": "Reason code: price_and_breadth_support_cooling_tape. Market Tape direction: cooling. Price Condition direction: falling; tape-price relationship: confirmed_weakness. Breadth qualification: broad_cooling. Assessment state: supported. Auction-market evidence only; this is not a whole-market assessment. Price Condition uses disclosed eligible sold-auction transactions. Properties that fail to sell do not produce sale prices, so the sample may be biased toward properties that successfully cleared the auction process. Constant-mix adjustment reduces composition effects but does not remove this selection effect. Private-treaty activity is not directly confirmed; whole-market listings, DOM, stale stock and vendor discounting remain absent.",
+          "assessment_horizon_weeks": 12,
+          "assessment_state": "supported",
+          "assessment_summary": "The city auction-market reading is supported by eligible sold-auction price evidence, with local breadth broadly moving in the same direction.",
+          "breadth_confirmation_label": "broad_cooling",
+          "breadth_level_used": "council",
+          "city_anchor_qualification": "supported_anchor",
+          "common_analytical_week": "2026-06-20",
+          "decision_rule": "rule_4_supported_directional_condition",
+          "evidence_trace": [
+            "Market Tape hypothesis: weak / cooling",
+            "Price relationship: confirmed_weakness",
+            "Breadth qualification: broad_cooling",
+            "Decision rule selected: rule_4_supported_directional_condition",
+            "City Assessment state: supported",
+            "Scope caveats: Sydney/Melbourne auction-market evidence only; private treaty not directly confirmed; whole-market listings/DOM/stale stock/vendor discounting absent"
+          ],
+          "market_functioning": "healthy",
+          "market_tape_direction": "cooling",
+          "market_tape_persistence": "intermediate_confirmed",
+          "market_tape_regime": "weak",
+          "methodology_version": "1.0",
+          "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+          "participation_role": "Demand-participation context",
+          "price_confidence": "HIGH",
+          "price_direction": "falling",
+          "price_persistence": "divergent",
+          "price_sample_status": "eligible",
+          "price_selection_bias_warning": "Price Condition uses disclosed eligible sold-auction transactions. Properties that fail to sell do not produce sale prices, so the sample may be biased toward properties that successfully cleared the auction process. Constant-mix adjustment reduces composition effects but does not remove this selection effect.",
+          "primary_reason_code": "price_and_breadth_support_cooling_tape",
+          "private_treaty_gap_warning": "Private-treaty activity is not directly confirmed; whole-market listings, DOM, stale stock and vendor discounting remain absent.",
+          "scope_label": "Sydney/Melbourne auction-market evidence only",
+          "scope_warning": "Auction-market evidence only; this is not a whole-market assessment.",
+          "supply_liquidity_role": "Auction-mechanics decomposition",
+          "tape_price_relationship": "confirmed_weakness",
+          "week_end": "2026-06-20"
+        },
+        "Sydney": {
+          "assessment_explanation": "Reason code: price_and_breadth_support_cooling_tape. Market Tape direction: sharply_cooling. Price Condition direction: falling; tape-price relationship: confirmed_weakness. Breadth qualification: broad_cooling. Assessment state: supported. Auction-market evidence only; this is not a whole-market assessment. Price Condition uses disclosed eligible sold-auction transactions. Properties that fail to sell do not produce sale prices, so the sample may be biased toward properties that successfully cleared the auction process. Constant-mix adjustment reduces composition effects but does not remove this selection effect. Private-treaty activity is not directly confirmed; whole-market listings, DOM, stale stock and vendor discounting remain absent.",
+          "assessment_horizon_weeks": 12,
+          "assessment_state": "supported",
+          "assessment_summary": "The city auction-market reading is supported by eligible sold-auction price evidence, with local breadth broadly moving in the same direction.",
+          "breadth_confirmation_label": "broad_cooling",
+          "breadth_level_used": "council",
+          "city_anchor_qualification": "supported_anchor",
+          "common_analytical_week": "2026-06-20",
+          "decision_rule": "rule_4_supported_directional_condition",
+          "evidence_trace": [
+            "Market Tape hypothesis: weak / sharply_cooling",
+            "Price relationship: confirmed_weakness",
+            "Breadth qualification: broad_cooling",
+            "Decision rule selected: rule_4_supported_directional_condition",
+            "City Assessment state: supported",
+            "Scope caveats: Sydney/Melbourne auction-market evidence only; private treaty not directly confirmed; whole-market listings/DOM/stale stock/vendor discounting absent"
+          ],
+          "market_functioning": "healthy",
+          "market_tape_direction": "sharply_cooling",
+          "market_tape_persistence": "established",
+          "market_tape_regime": "weak",
+          "methodology_version": "1.0",
+          "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+          "participation_role": "Demand-participation context",
+          "price_confidence": "HIGH",
+          "price_direction": "falling",
+          "price_persistence": "intermediate_confirmed",
+          "price_sample_status": "eligible",
+          "price_selection_bias_warning": "Price Condition uses disclosed eligible sold-auction transactions. Properties that fail to sell do not produce sale prices, so the sample may be biased toward properties that successfully cleared the auction process. Constant-mix adjustment reduces composition effects but does not remove this selection effect.",
+          "primary_reason_code": "price_and_breadth_support_cooling_tape",
+          "private_treaty_gap_warning": "Private-treaty activity is not directly confirmed; whole-market listings, DOM, stale stock and vendor discounting remain absent.",
+          "scope_label": "Sydney/Melbourne auction-market evidence only",
+          "scope_warning": "Auction-market evidence only; this is not a whole-market assessment.",
+          "supply_liquidity_role": "Auction-mechanics decomposition",
+          "tape_price_relationship": "confirmed_weakness",
+          "week_end": "2026-06-20"
+        }
+      },
+      "evidence_roles": {
+        "breadth": "Distribution and localisation evidence",
+        "city_assessment": "Formal qualitative synthesis rule; no score or weights",
+        "demand_participation": "Demand-participation context",
+        "market_tape": "Primary city-auction hypothesis",
+        "price_condition": "Primary confirmation evidence",
+        "supply_liquidity": "Auction-mechanics decomposition"
+      },
+      "role_note": "Market Tape is the hypothesis; Price Condition is primary confirmation evidence; Breadth qualifies distribution; Supply/Liquidity and FHB are explanatory context.",
+      "warnings": []
+    },
+    "data_quality": {
+      "area_coverage": null,
+      "available": true,
+      "distance_coverage": null,
+      "latest_analytical_week": "2026-06-20",
+      "latest_imported_week": "2026-06-20",
+      "processed_lags_import": false,
+      "record_count": 348422,
+      "source_freshness": [
+        {
+          "exists": true,
+          "modified_at": "2026-05-13T10:17:28.193157+00:00",
+          "path": "data/input/properties.csv",
+          "row_count": 0,
+          "sample": false,
+          "type": "csv"
+        },
+        {
+          "exists": false,
+          "path": "data/input/nsw_psi.dat",
+          "row_count": 0,
+          "sample": false,
+          "type": "dat"
+        },
+        {
+          "exists": true,
+          "modified_at": "2026-05-13T10:17:40.661805+00:00",
+          "path": "data/sample/sample_properties.csv",
+          "row_count": 10,
+          "sample": true,
+          "type": "csv"
+        },
+        {
+          "category": "auction",
+          "exists": true,
+          "modified_at": "2026-06-11T09:36:04.309350+00:00",
+          "path": "data/input/auction_results.csv",
+          "row_count": 504,
+          "sample": false,
+          "type": "csv"
+        },
+        {
+          "category": "auction",
+          "exists": true,
+          "modified_at": "2026-06-11T12:16:02.293528+00:00",
+          "path": "data/input/auction_records_*.csv",
+          "row_count": 348450,
+          "sample": false,
+          "type": "csv"
+        },
+        {
+          "category": "auction_record_enrichment",
+          "exists": true,
+          "kind": "records",
+          "modified_at": "2026-06-13T03:05:16.103422+00:00",
+          "path": "data/input/auction_record_enrichments.csv",
+          "row_count": 21029,
+          "sample": false,
+          "type": "csv"
+        },
+        {
+          "category": "auction_verification",
+          "exists": true,
+          "kind": "market",
+          "modified_at": "2026-05-16T01:20:15.031224+00:00",
+          "path": "data/input/auction_market_sources.csv",
+          "row_count": 3,
+          "sample": false,
+          "type": "csv"
+        },
+        {
+          "category": "auction_verification",
+          "exists": true,
+          "kind": "records",
+          "modified_at": "2026-05-16T01:21:03.181874+00:00",
+          "path": "data/input/auction_record_verifications.csv",
+          "row_count": 24,
+          "sample": false,
+          "type": "csv"
+        },
+        {
+          "exists": true,
+          "modified_at": "2026-06-11T09:50:03.397155+00:00",
+          "path": "data/reference/geocoded_addresses.csv",
+          "row_count": 32018,
+          "sample": false,
+          "type": "csv"
+        },
+        {
+          "exists": true,
+          "modified_at": "2026-05-13T10:17:28.663467+00:00",
+          "path": "data/sample/sample_geocodes.csv",
+          "row_count": 10,
+          "sample": true,
+          "type": "csv"
+        },
+        {
+          "category": "gnaf_reference",
+          "exists": false,
+          "path": "data/reference/gnaf_core.psv",
+          "sample": false,
+          "type": "psv"
+        },
+        {
+          "category": "gnaf_reference",
+          "exists": false,
+          "path": "data/reference/gnaf_core.csv",
+          "sample": false,
+          "type": "csv"
+        },
+        {
+          "category": "gnaf_reference",
+          "exists": false,
+          "path": "data/reference/gnaf_core.zip",
+          "sample": false,
+          "type": "zip"
+        },
+        {
+          "category": "route_distance_cache",
+          "exists": false,
+          "path": "data/reference/route_distances.csv",
+          "type": "csv"
+        },
+        {
+          "exists": true,
+          "path": "data/reference/stations.csv",
+          "row_count": 504,
+          "sample": false,
+          "type": "csv"
+        },
+        {
+          "exists": false,
+          "path": "data/reference/nsw_gtfs.zip",
+          "sample": false,
+          "type": "gtfs_zip"
+        },
+        {
+          "exists": false,
+          "path": "data/reference/vic_gtfs.zip",
+          "sample": false,
+          "type": "gtfs_zip"
+        },
+        {
+          "exists": true,
+          "path": "data/sample/sample_stations.csv",
+          "row_count": 10,
+          "sample": true,
+          "type": "csv"
+        },
+        {
+          "exists": true,
+          "modified_at": "2026-05-16T06:29:07.869822+00:00",
+          "path": "data/reference/pois.csv",
+          "row_count": 1221,
+          "sample": false,
+          "type": "csv"
+        },
+        {
+          "exists": true,
+          "modified_at": "2026-05-16T05:37:02.558858+00:00",
+          "path": "data/sample/sample_pois.csv",
+          "row_count": 27,
+          "sample": true,
+          "type": "csv"
+        },
+        {
+          "exists": true,
+          "modified_at": "2026-05-16T06:29:07.890727+00:00",
+          "path": "data/reference/schools.csv",
+          "row_count": 2999,
+          "sample": false,
+          "type": "csv"
+        },
+        {
+          "exists": true,
+          "modified_at": "2026-05-16T05:37:02.675589+00:00",
+          "path": "data/sample/sample_schools.csv",
+          "row_count": 18,
+          "sample": true,
+          "type": "csv"
+        },
+        {
+          "category": "council_reference",
+          "exists": true,
+          "modified_at": "2026-05-16T22:26:19.437715+00:00",
+          "path": "data/reference/suburb_councils.csv",
+          "row_count": 1409,
+          "sample": false,
+          "type": "csv"
+        }
+      ],
+      "warnings": []
+    },
+    "demand_participation": {
+      "authority": "context (participation, not a signal)",
+      "available": true,
+      "cities": {
+        "Melbourne": {
+          "fhb_share_pct": 36.2,
+          "is_national_fallback": true,
+          "period": "2026-Q1",
+          "scope": "national fallback",
+          "source": "ABS Lending Indicators March Quarter 2026 (released 2026-05-13)"
+        },
+        "Sydney": {
+          "fhb_share_pct": 36.2,
+          "is_national_fallback": true,
+          "period": "2026-Q1",
+          "scope": "national fallback",
+          "source": "ABS Lending Indicators March Quarter 2026 (released 2026-05-13)"
+        }
+      },
+      "warnings": [
+        "FHB for Sydney uses the national (AUS) fallback \u2014 not NSW data",
+        "FHB for Melbourne uses the national (AUS) fallback \u2014 not VIC data"
+      ]
+    },
+    "local_interpretation": {
+      "authority": "canonical (Stage 3 city-relative local interpretation)",
+      "available": true,
+      "cities": {
+        "Melbourne": {
+          "city_anchor_qualification": "supported_anchor",
+          "city_assessment_handoff": {
+            "breadth_confirmation_label": "broad_cooling",
+            "city_assessment_primary_reason": "price_and_breadth_support_cooling_tape",
+            "city_assessment_scope": "Sydney/Melbourne auction-market evidence only",
+            "city_assessment_state": "supported",
+            "city_assessment_summary": "The city auction-market reading is supported by eligible sold-auction price evidence, with local breadth broadly moving in the same direction.",
+            "city_assessment_warning": "Auction-market evidence only; this is not a whole-market assessment.",
+            "common_analytical_week": "2026-06-20",
+            "market_functioning": "healthy",
+            "market_tape_direction": "cooling",
+            "market_tape_persistence": "intermediate_confirmed",
+            "market_tape_regime": "weak",
+            "price_confidence": "HIGH",
+            "price_direction": "falling",
+            "price_persistence": "divergent",
+            "tape_price_relationship": "confirmed_weakness"
+          },
+          "city_price_context": {
+            "adjusted_price_change_pct_12w": -3.6,
+            "confidence_12w": "HIGH",
+            "directions": {
+              "12w": "falling",
+              "4w": "rising",
+              "8w": "stable"
+            },
+            "house_median_price_change_pct_12w": -3.5,
+            "median_price_change_pct_12w": -3.2,
+            "price_persistence": "divergent",
+            "tape_price_relationship_12w": "confirmed_weakness",
+            "unit_townhouse_median_price_change_pct_12w": -5.9,
+            "warnings_12w": null
+          },
+          "diagnostic_counts": {
+            "council_dwelling": 161,
+            "suburb": 971
+          },
+          "dwelling_price_context": {
+            "House": {
+              "adjusted_price_change_pct": -3.6,
+              "candidate_strata": 6,
+              "confidence": "HIGH",
+              "current_disclosed_count": 2383,
+              "current_disclosure_rate_pct": 69,
+              "current_median_price": 970000,
+              "current_sold_count": 3452,
+              "current_usable_price_count": 2380,
+              "current_window_end": "2026-06-20",
+              "current_window_start": "2026-04-04",
+              "eligible_strata": 4,
+              "median_price_change_amount": -35000,
+              "median_price_change_pct": -3.5,
+              "previous_disclosed_count": 2791,
+              "previous_disclosure_rate_pct": 67.5,
+              "previous_median_price": 1005000,
+              "previous_sold_count": 4135,
+              "previous_usable_price_count": 2791,
+              "previous_window_end": "2026-03-28",
+              "previous_window_start": "2026-01-10",
+              "price_direction": "falling",
+              "price_persistence": "divergent",
+              "sample_status": "eligible",
+              "tape_direction": "cooling",
+              "tape_price_relationship": "confirmed_weakness",
+              "warnings": null
+            },
+            "Unit/Townhouse": {
+              "adjusted_price_change_pct": -3.4,
+              "candidate_strata": 6,
+              "confidence": "HIGH",
+              "current_disclosed_count": 910,
+              "current_disclosure_rate_pct": 65.5,
+              "current_median_price": 754500,
+              "current_sold_count": 1390,
+              "current_usable_price_count": 910,
+              "current_window_end": "2026-06-20",
+              "current_window_start": "2026-04-04",
+              "eligible_strata": 4,
+              "median_price_change_amount": -47000,
+              "median_price_change_pct": -5.9,
+              "previous_disclosed_count": 1113,
+              "previous_disclosure_rate_pct": 67.8,
+              "previous_median_price": 801500,
+              "previous_sold_count": 1641,
+              "previous_usable_price_count": 1113,
+              "previous_window_end": "2026-03-28",
+              "previous_window_start": "2026-01-10",
+              "price_direction": "falling",
+              "price_persistence": "intermediate_confirmed",
+              "sample_status": "eligible",
+              "tape_direction": "cooling",
+              "tape_price_relationship": "confirmed_weakness",
+              "warnings": null
+            }
+          },
+          "ineligible_production_capable_counts": {
+            "council": 41,
+            "dwelling": 2
+          },
+          "latest_week": "2026-06-20",
+          "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+          "production_eligible_count": 13,
+          "production_examples": [
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "stable",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": -11.2,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "softer_than_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 5,
+              "sample_auction_4w": 62,
+              "sample_reported_4w": 57,
+              "segment": "Bayside",
+              "text": "Bayside is softer than the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "stable",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": -3.8,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "broadly_aligned_with_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 5,
+              "sample_auction_4w": 140,
+              "sample_reported_4w": 132,
+              "segment": "Boroondara",
+              "text": "Boroondara is broadly aligned with the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "stable",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": 3.1,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "broadly_aligned_with_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 7,
+              "sample_auction_4w": 181,
+              "sample_reported_4w": 147,
+              "segment": "Glen Eira",
+              "text": "Glen Eira is broadly aligned with the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "stable",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": 3,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "broadly_aligned_with_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 8,
+              "sample_auction_4w": 121,
+              "sample_reported_4w": 112,
+              "segment": "Manningham",
+              "text": "Manningham is broadly aligned with the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "stable",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": 14.8,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "more_resilient_than_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 4,
+              "sample_auction_4w": 139,
+              "sample_reported_4w": 116,
+              "segment": "Monash",
+              "text": "Monash is more resilient than the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "stable",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": 0.1,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "broadly_aligned_with_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 11,
+              "sample_auction_4w": 151,
+              "sample_reported_4w": 130,
+              "segment": "Moonee Valley",
+              "text": "Moonee Valley is broadly aligned with the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "stable",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": -4.4,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "broadly_aligned_with_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 8,
+              "sample_auction_4w": 210,
+              "sample_reported_4w": 191,
+              "segment": "Moreland",
+              "text": "Moreland is broadly aligned with the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "stable",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": 10.8,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "more_resilient_than_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 4,
+              "sample_auction_4w": 79,
+              "sample_reported_4w": 74,
+              "segment": "Port Phillip",
+              "text": "Port Phillip is more resilient than the city average",
+              "volatility_state": "stable"
+            }
+          ]
+        },
+        "Sydney": {
+          "city_anchor_qualification": "supported_anchor",
+          "city_assessment_handoff": {
+            "breadth_confirmation_label": "broad_cooling",
+            "city_assessment_primary_reason": "price_and_breadth_support_cooling_tape",
+            "city_assessment_scope": "Sydney/Melbourne auction-market evidence only",
+            "city_assessment_state": "supported",
+            "city_assessment_summary": "The city auction-market reading is supported by eligible sold-auction price evidence, with local breadth broadly moving in the same direction.",
+            "city_assessment_warning": "Auction-market evidence only; this is not a whole-market assessment.",
+            "common_analytical_week": "2026-06-20",
+            "market_functioning": "healthy",
+            "market_tape_direction": "sharply_cooling",
+            "market_tape_persistence": "established",
+            "market_tape_regime": "weak",
+            "price_confidence": "HIGH",
+            "price_direction": "falling",
+            "price_persistence": "intermediate_confirmed",
+            "tape_price_relationship": "confirmed_weakness"
+          },
+          "city_price_context": {
+            "adjusted_price_change_pct_12w": -5.8,
+            "confidence_12w": "HIGH",
+            "directions": {
+              "12w": "falling",
+              "4w": "stable",
+              "8w": "stable"
+            },
+            "house_median_price_change_pct_12w": -7.8,
+            "median_price_change_pct_12w": -7.6,
+            "price_persistence": "intermediate_confirmed",
+            "tape_price_relationship_12w": "confirmed_weakness",
+            "unit_townhouse_median_price_change_pct_12w": -5.1,
+            "warnings_12w": null
+          },
+          "diagnostic_counts": {
+            "council_dwelling": 252,
+            "suburb": 1714
+          },
+          "dwelling_price_context": {
+            "House": {
+              "adjusted_price_change_pct": -7.1,
+              "candidate_strata": 6,
+              "confidence": "HIGH",
+              "current_disclosed_count": 1628,
+              "current_disclosure_rate_pct": 61.9,
+              "current_median_price": 1675000,
+              "current_sold_count": 2632,
+              "current_usable_price_count": 1628,
+              "current_window_end": "2026-06-20",
+              "current_window_start": "2026-04-04",
+              "eligible_strata": 4,
+              "median_price_change_amount": -141000,
+              "median_price_change_pct": -7.8,
+              "previous_disclosed_count": 2352,
+              "previous_disclosure_rate_pct": 63.6,
+              "previous_median_price": 1816000,
+              "previous_sold_count": 3696,
+              "previous_usable_price_count": 2345,
+              "previous_window_end": "2026-03-28",
+              "previous_window_start": "2026-01-10",
+              "price_direction": "falling",
+              "price_persistence": "short_term_reversal",
+              "sample_status": "eligible",
+              "tape_direction": "sharply_cooling",
+              "tape_price_relationship": "confirmed_weakness",
+              "warnings": null
+            },
+            "Unit/Townhouse": {
+              "adjusted_price_change_pct": -3.9,
+              "candidate_strata": 6,
+              "confidence": "HIGH",
+              "current_disclosed_count": 1085,
+              "current_disclosure_rate_pct": 60.8,
+              "current_median_price": 1110000,
+              "current_sold_count": 1784,
+              "current_usable_price_count": 1085,
+              "current_window_end": "2026-06-20",
+              "current_window_start": "2026-04-04",
+              "eligible_strata": 5,
+              "median_price_change_amount": -60000,
+              "median_price_change_pct": -5.1,
+              "previous_disclosed_count": 1352,
+              "previous_disclosure_rate_pct": 61.8,
+              "previous_median_price": 1170000,
+              "previous_sold_count": 2187,
+              "previous_usable_price_count": 1352,
+              "previous_window_end": "2026-03-28",
+              "previous_window_start": "2026-01-10",
+              "price_direction": "falling",
+              "price_persistence": "intermediate_confirmed",
+              "sample_status": "eligible",
+              "tape_direction": "sharply_cooling",
+              "tape_price_relationship": "confirmed_weakness",
+              "warnings": null
+            }
+          },
+          "ineligible_production_capable_counts": {
+            "council": 67,
+            "dwelling": 2
+          },
+          "latest_week": "2026-06-20",
+          "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+          "production_eligible_count": 20,
+          "production_examples": [
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "cooling",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": -9.6,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "softer_than_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 11,
+              "sample_auction_4w": 98,
+              "sample_reported_4w": 78,
+              "segment": "Blacktown",
+              "text": "Blacktown is softer than the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "cooling",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": -6.4,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "softer_than_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 4,
+              "sample_auction_4w": 110,
+              "sample_reported_4w": 79,
+              "segment": "Canada Bay",
+              "text": "Canada Bay is softer than the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "cooling",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": 2.2,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "broadly_aligned_with_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 8,
+              "sample_auction_4w": 134,
+              "sample_reported_4w": 119,
+              "segment": "Canterbury-Bankstown",
+              "text": "Canterbury-Bankstown is broadly aligned with the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "cooling",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": -16.9,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "softer_than_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 6,
+              "sample_auction_4w": 41,
+              "sample_reported_4w": 36,
+              "segment": "Fairfield",
+              "text": "Fairfield is softer than the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "cooling",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": 7.4,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "more_resilient_than_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 6,
+              "sample_auction_4w": 85,
+              "sample_reported_4w": 76,
+              "segment": "Georges River",
+              "text": "Georges River is more resilient than the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "cooling",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": 7.5,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "more_resilient_than_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 11,
+              "sample_auction_4w": 224,
+              "sample_reported_4w": 196,
+              "segment": "Inner West",
+              "text": "Inner West is more resilient than the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "cooling",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": -0.2,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "broadly_aligned_with_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 6,
+              "sample_auction_4w": 207,
+              "sample_reported_4w": 124,
+              "segment": "Ku-ring-gai",
+              "text": "Ku-ring-gai is broadly aligned with the city average",
+              "volatility_state": "stable"
+            },
+            {
+              "breadth_confirmation_12w": "broad_cooling",
+              "city_anchor_qualification": "supported_anchor",
+              "city_regime_direction": "cooling",
+              "city_regime_level": "weak",
+              "city_relative_delta_pp": 23.7,
+              "excluded_evidence": null,
+              "horizon_weeks": 4,
+              "ineligibility_reasons": null,
+              "label": "more_resilient_than_city",
+              "level": "council",
+              "owner_use_warning": "City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.",
+              "persistence_weeks": 5,
+              "sample_auction_4w": 57,
+              "sample_reported_4w": 39,
+              "segment": "Lane Cove",
+              "text": "Lane Cove is more resilient than the city average",
+              "volatility_state": "stable"
+            }
+          ]
+        }
+      },
+      "scope_note": "Council and dwelling can be production-eligible only when gates pass; council x dwelling and suburb remain diagnostic.",
+      "warnings": []
+    },
+    "local_modifiers": {
+      "authority": "diagnostic (relative to the city regime)",
+      "available": true,
+      "policy": "Restrained by design: no sortable league table, no numbered suburb ranking, no 'best suburb' wording. Relatively softer / more resilient councils are inspected in the Market Tape Review breadth appendix, not surfaced here as a sortable table, to avoid implying a suburb ranking.",
+      "warnings": []
+    },
+    "market_tape": {
+      "authority": "authoritative (Domain city summary)",
+      "available": true,
+      "cities": {
+        "Melbourne": {
+          "buyer_posture": "Negotiate firmly and prioritise selectivity over urgency.",
+          "direction": "stable",
+          "horizon_alignment": "short_and_intermediate_stable",
+          "horizons": {
+            "12w": {
+              "clearance_rate": 54.1,
+              "clearance_vs_seasonal_norm": -12.5,
+              "confidence": "HIGH",
+              "direction": "cooling",
+              "published_weeks": 11,
+              "regime_level": "weak"
+            },
+            "4w": {
+              "clearance_rate": 53,
+              "clearance_vs_seasonal_norm": -12.9,
+              "confidence": "HIGH",
+              "direction": "stable",
+              "published_weeks": 4,
+              "regime_level": "weak"
+            },
+            "8w": {
+              "clearance_rate": 54.3,
+              "clearance_vs_seasonal_norm": -13.6,
+              "confidence": "HIGH",
+              "direction": "stable",
+              "published_weeks": 8,
+              "regime_level": "weak"
+            }
+          },
+          "interpretation": "The stable move is confirmed over 4 and 8 weeks but is not yet established over 12 weeks.",
+          "market_functioning": "healthy",
+          "persistence": "intermediate_confirmed",
+          "regime": "weak"
+        },
+        "Sydney": {
+          "buyer_posture": "Remain patient and require clear value plus evidence of stabilisation.",
+          "direction": "cooling",
+          "horizon_alignment": "all_horizons_cooling",
+          "horizons": {
+            "12w": {
+              "clearance_rate": 52.3,
+              "clearance_vs_seasonal_norm": -14.2,
+              "confidence": "HIGH",
+              "direction": "sharply_cooling",
+              "published_weeks": 11,
+              "regime_level": "weak"
+            },
+            "4w": {
+              "clearance_rate": 50.2,
+              "clearance_vs_seasonal_norm": -17.8,
+              "confidence": "HIGH",
+              "direction": "cooling",
+              "published_weeks": 4,
+              "regime_level": "weak"
+            },
+            "8w": {
+              "clearance_rate": 52,
+              "clearance_vs_seasonal_norm": -15.6,
+              "confidence": "HIGH",
+              "direction": "cooling",
+              "published_weeks": 8,
+              "regime_level": "weak"
+            }
+          },
+          "interpretation": "Cooling is confirmed across the 4, 8, and 12-week horizons.",
+          "market_functioning": "healthy",
+          "persistence": "established",
+          "regime": "weak"
+        }
+      },
+      "warnings": []
+    },
+    "price_condition": {
+      "authority": "derived (sold-auction Price Condition v1 from Price Confirmation)",
+      "available": true,
+      "cities": {
+        "Melbourne": {
+          "dwelling_segments": {
+            "House": {
+              "12w": {
+                "adjusted_price_change_pct": -3.6,
+                "candidate_strata": 6,
+                "confidence": "HIGH",
+                "current_disclosed_count": 2383,
+                "current_disclosure_rate_pct": 69,
+                "current_median_price": 970000,
+                "current_sold_count": 3452,
+                "current_usable_price_count": 2380,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-04-04",
+                "eligible_strata": 4,
+                "median_price_change_amount": -35000,
+                "median_price_change_pct": -3.5,
+                "previous_disclosed_count": 2791,
+                "previous_disclosure_rate_pct": 67.5,
+                "previous_median_price": 1005000,
+                "previous_sold_count": 4135,
+                "previous_usable_price_count": 2791,
+                "previous_window_end": "2026-03-28",
+                "previous_window_start": "2026-01-10",
+                "price_direction": "falling",
+                "price_persistence": "divergent",
+                "sample_status": "eligible",
+                "tape_direction": "cooling",
+                "tape_price_relationship": "confirmed_weakness",
+                "warnings": null
+              },
+              "4w": {
+                "adjusted_price_change_pct": 2.7,
+                "candidate_strata": 6,
+                "confidence": "HIGH",
+                "current_disclosed_count": 747,
+                "current_disclosure_rate_pct": 65.9,
+                "current_median_price": 1000000,
+                "current_sold_count": 1134,
+                "current_usable_price_count": 746,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-05-30",
+                "eligible_strata": 4,
+                "median_price_change_amount": 25000,
+                "median_price_change_pct": 2.6,
+                "previous_disclosed_count": 1043,
+                "previous_disclosure_rate_pct": 68.4,
+                "previous_median_price": 975000,
+                "previous_sold_count": 1525,
+                "previous_usable_price_count": 1042,
+                "previous_window_end": "2026-05-23",
+                "previous_window_start": "2026-05-02",
+                "price_direction": "rising",
+                "price_persistence": "divergent",
+                "sample_status": "eligible",
+                "tape_direction": "stable",
+                "tape_price_relationship": "price_leads_tape",
+                "warnings": null
+              },
+              "8w": {
+                "adjusted_price_change_pct": 0,
+                "candidate_strata": 6,
+                "confidence": "HIGH",
+                "current_disclosed_count": 1790,
+                "current_disclosure_rate_pct": 67.3,
+                "current_median_price": 985000,
+                "current_sold_count": 2659,
+                "current_usable_price_count": 1788,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-05-02",
+                "eligible_strata": 4,
+                "median_price_change_amount": 0,
+                "median_price_change_pct": 0,
+                "previous_disclosed_count": 1889,
+                "previous_disclosure_rate_pct": 68.4,
+                "previous_median_price": 985000,
+                "previous_sold_count": 2761,
+                "previous_usable_price_count": 1888,
+                "previous_window_end": "2026-04-25",
+                "previous_window_start": "2026-03-07",
+                "price_direction": "stable",
+                "price_persistence": "divergent",
+                "sample_status": "eligible",
+                "tape_direction": "stable",
+                "tape_price_relationship": "inconclusive",
+                "warnings": null
+              }
+            },
+            "Unit/Townhouse": {
+              "12w": {
+                "adjusted_price_change_pct": -3.4,
+                "candidate_strata": 6,
+                "confidence": "HIGH",
+                "current_disclosed_count": 910,
+                "current_disclosure_rate_pct": 65.5,
+                "current_median_price": 754500,
+                "current_sold_count": 1390,
+                "current_usable_price_count": 910,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-04-04",
+                "eligible_strata": 4,
+                "median_price_change_amount": -47000,
+                "median_price_change_pct": -5.9,
+                "previous_disclosed_count": 1113,
+                "previous_disclosure_rate_pct": 67.8,
+                "previous_median_price": 801500,
+                "previous_sold_count": 1641,
+                "previous_usable_price_count": 1113,
+                "previous_window_end": "2026-03-28",
+                "previous_window_start": "2026-01-10",
+                "price_direction": "falling",
+                "price_persistence": "intermediate_confirmed",
+                "sample_status": "eligible",
+                "tape_direction": "cooling",
+                "tape_price_relationship": "confirmed_weakness",
+                "warnings": null
+              },
+              "4w": {
+                "adjusted_price_change_pct": -0.4,
+                "candidate_strata": 5,
+                "confidence": "HIGH",
+                "current_disclosed_count": 261,
+                "current_disclosure_rate_pct": 64.1,
+                "current_median_price": 774000,
+                "current_sold_count": 407,
+                "current_usable_price_count": 261,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-05-30",
+                "eligible_strata": 4,
+                "median_price_change_amount": 24000,
+                "median_price_change_pct": 3.2,
+                "previous_disclosed_count": 425,
+                "previous_disclosure_rate_pct": 64.5,
+                "previous_median_price": 750000,
+                "previous_sold_count": 659,
+                "previous_usable_price_count": 425,
+                "previous_window_end": "2026-05-23",
+                "previous_window_start": "2026-05-02",
+                "price_direction": "stable",
+                "price_persistence": "intermediate_confirmed",
+                "sample_status": "eligible",
+                "tape_direction": "stable",
+                "tape_price_relationship": "inconclusive",
+                "warnings": "median_and_constant_mix_direction_differ"
+              },
+              "8w": {
+                "adjusted_price_change_pct": -1.9,
+                "candidate_strata": 5,
+                "confidence": "HIGH",
+                "current_disclosed_count": 686,
+                "current_disclosure_rate_pct": 64.4,
+                "current_median_price": 760000,
+                "current_sold_count": 1066,
+                "current_usable_price_count": 686,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-05-02",
+                "eligible_strata": 4,
+                "median_price_change_amount": -20000,
+                "median_price_change_pct": -2.6,
+                "previous_disclosed_count": 735,
+                "previous_disclosure_rate_pct": 67.7,
+                "previous_median_price": 780000,
+                "previous_sold_count": 1086,
+                "previous_usable_price_count": 735,
+                "previous_window_end": "2026-04-25",
+                "previous_window_start": "2026-03-07",
+                "price_direction": "stable",
+                "price_persistence": "intermediate_confirmed",
+                "sample_status": "eligible",
+                "tape_direction": "stable",
+                "tape_price_relationship": "inconclusive",
+                "warnings": "median_and_constant_mix_direction_differ"
+              }
+            }
+          },
+          "horizons": {
+            "12w": {
+              "adjusted_price_change_pct": -3.6,
+              "candidate_strata": 20,
+              "confidence": "HIGH",
+              "current_disclosed_count": 3319,
+              "current_disclosure_rate_pct": 68,
+              "current_median_price": 902000,
+              "current_sold_count": 4879,
+              "current_usable_price_count": 3316,
+              "current_window_end": "2026-06-20",
+              "current_window_start": "2026-04-04",
+              "eligible_strata": 11,
+              "median_price_change_amount": -30000,
+              "median_price_change_pct": -3.2,
+              "previous_disclosed_count": 3927,
+              "previous_disclosure_rate_pct": 67.5,
+              "previous_median_price": 932000,
+              "previous_sold_count": 5815,
+              "previous_usable_price_count": 3927,
+              "previous_window_end": "2026-03-28",
+              "previous_window_start": "2026-01-10",
+              "price_direction": "falling",
+              "price_persistence": "divergent",
+              "sample_status": "eligible",
+              "tape_direction": "cooling",
+              "tape_price_relationship": "confirmed_weakness",
+              "warnings": null
+            },
+            "4w": {
+              "adjusted_price_change_pct": 2.4,
+              "candidate_strata": 17,
+              "confidence": "HIGH",
+              "current_disclosed_count": 1017,
+              "current_disclosure_rate_pct": 65.4,
+              "current_median_price": 920000,
+              "current_sold_count": 1554,
+              "current_usable_price_count": 1016,
+              "current_window_end": "2026-06-20",
+              "current_window_start": "2026-05-30",
+              "eligible_strata": 10,
+              "median_price_change_amount": 20000,
+              "median_price_change_pct": 2.2,
+              "previous_disclosed_count": 1476,
+              "previous_disclosure_rate_pct": 67.2,
+              "previous_median_price": 900000,
+              "previous_sold_count": 2197,
+              "previous_usable_price_count": 1475,
+              "previous_window_end": "2026-05-23",
+              "previous_window_start": "2026-05-02",
+              "price_direction": "rising",
+              "price_persistence": "divergent",
+              "sample_status": "eligible",
+              "tape_direction": "stable",
+              "tape_price_relationship": "price_leads_tape",
+              "warnings": null
+            },
+            "8w": {
+              "adjusted_price_change_pct": -1.1,
+              "candidate_strata": 19,
+              "confidence": "HIGH",
+              "current_disclosed_count": 2493,
+              "current_disclosure_rate_pct": 66.5,
+              "current_median_price": 905000,
+              "current_sold_count": 3751,
+              "current_usable_price_count": 2491,
+              "current_window_end": "2026-06-20",
+              "current_window_start": "2026-05-02",
+              "eligible_strata": 11,
+              "median_price_change_amount": -20000,
+              "median_price_change_pct": -2.2,
+              "previous_disclosed_count": 2639,
+              "previous_disclosure_rate_pct": 68.2,
+              "previous_median_price": 925000,
+              "previous_sold_count": 3872,
+              "previous_usable_price_count": 2638,
+              "previous_window_end": "2026-04-25",
+              "previous_window_start": "2026-03-07",
+              "price_direction": "stable",
+              "price_persistence": "divergent",
+              "sample_status": "eligible",
+              "tape_direction": "stable",
+              "tape_price_relationship": "inconclusive",
+              "warnings": "median_and_constant_mix_direction_differ"
+            }
+          },
+          "summary": {
+            "adjusted_price_change_pct_12w": -3.6,
+            "confidence_12w": "HIGH",
+            "directions": {
+              "12w": "falling",
+              "4w": "rising",
+              "8w": "stable"
+            },
+            "house_median_price_change_pct_12w": -3.5,
+            "median_price_change_pct_12w": -3.2,
+            "price_persistence": "divergent",
+            "tape_price_relationship_12w": "confirmed_weakness",
+            "unit_townhouse_median_price_change_pct_12w": -5.9,
+            "warnings_12w": null
+          }
+        },
+        "Sydney": {
+          "dwelling_segments": {
+            "House": {
+              "12w": {
+                "adjusted_price_change_pct": -7.1,
+                "candidate_strata": 6,
+                "confidence": "HIGH",
+                "current_disclosed_count": 1628,
+                "current_disclosure_rate_pct": 61.9,
+                "current_median_price": 1675000,
+                "current_sold_count": 2632,
+                "current_usable_price_count": 1628,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-04-04",
+                "eligible_strata": 4,
+                "median_price_change_amount": -141000,
+                "median_price_change_pct": -7.8,
+                "previous_disclosed_count": 2352,
+                "previous_disclosure_rate_pct": 63.6,
+                "previous_median_price": 1816000,
+                "previous_sold_count": 3696,
+                "previous_usable_price_count": 2345,
+                "previous_window_end": "2026-03-28",
+                "previous_window_start": "2026-01-10",
+                "price_direction": "falling",
+                "price_persistence": "short_term_reversal",
+                "sample_status": "eligible",
+                "tape_direction": "sharply_cooling",
+                "tape_price_relationship": "confirmed_weakness",
+                "warnings": null
+              },
+              "4w": {
+                "adjusted_price_change_pct": 3.5,
+                "candidate_strata": 6,
+                "confidence": "MEDIUM",
+                "current_disclosed_count": 521,
+                "current_disclosure_rate_pct": 58.3,
+                "current_median_price": 1750000,
+                "current_sold_count": 893,
+                "current_usable_price_count": 521,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-05-30",
+                "eligible_strata": 4,
+                "median_price_change_amount": 45000,
+                "median_price_change_pct": 2.6,
+                "previous_disclosed_count": 674,
+                "previous_disclosure_rate_pct": 62.4,
+                "previous_median_price": 1705000,
+                "previous_sold_count": 1080,
+                "previous_usable_price_count": 674,
+                "previous_window_end": "2026-05-23",
+                "previous_window_start": "2026-05-02",
+                "price_direction": "rising",
+                "price_persistence": "short_term_reversal",
+                "sample_status": "eligible",
+                "tape_direction": "cooling",
+                "tape_price_relationship": "divergent",
+                "warnings": null
+              },
+              "8w": {
+                "adjusted_price_change_pct": -2,
+                "candidate_strata": 6,
+                "confidence": "HIGH",
+                "current_disclosed_count": 1195,
+                "current_disclosure_rate_pct": 60.6,
+                "current_median_price": 1710000,
+                "current_sold_count": 1973,
+                "current_usable_price_count": 1195,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-05-02",
+                "eligible_strata": 4,
+                "median_price_change_amount": -40000,
+                "median_price_change_pct": -2.3,
+                "previous_disclosed_count": 1525,
+                "previous_disclosure_rate_pct": 61.7,
+                "previous_median_price": 1750000,
+                "previous_sold_count": 2473,
+                "previous_usable_price_count": 1518,
+                "previous_window_end": "2026-04-25",
+                "previous_window_start": "2026-03-07",
+                "price_direction": "falling",
+                "price_persistence": "short_term_reversal",
+                "sample_status": "eligible",
+                "tape_direction": "cooling",
+                "tape_price_relationship": "confirmed_weakness",
+                "warnings": null
+              }
+            },
+            "Unit/Townhouse": {
+              "12w": {
+                "adjusted_price_change_pct": -3.9,
+                "candidate_strata": 6,
+                "confidence": "HIGH",
+                "current_disclosed_count": 1085,
+                "current_disclosure_rate_pct": 60.8,
+                "current_median_price": 1110000,
+                "current_sold_count": 1784,
+                "current_usable_price_count": 1085,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-04-04",
+                "eligible_strata": 5,
+                "median_price_change_amount": -60000,
+                "median_price_change_pct": -5.1,
+                "previous_disclosed_count": 1352,
+                "previous_disclosure_rate_pct": 61.8,
+                "previous_median_price": 1170000,
+                "previous_sold_count": 2187,
+                "previous_usable_price_count": 1352,
+                "previous_window_end": "2026-03-28",
+                "previous_window_start": "2026-01-10",
+                "price_direction": "falling",
+                "price_persistence": "intermediate_confirmed",
+                "sample_status": "eligible",
+                "tape_direction": "sharply_cooling",
+                "tape_price_relationship": "confirmed_weakness",
+                "warnings": null
+              },
+              "4w": {
+                "adjusted_price_change_pct": -0.9,
+                "candidate_strata": 6,
+                "confidence": "MEDIUM",
+                "current_disclosed_count": 374,
+                "current_disclosure_rate_pct": 58.3,
+                "current_median_price": 1150500,
+                "current_sold_count": 641,
+                "current_usable_price_count": 374,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-05-30",
+                "eligible_strata": 5,
+                "median_price_change_amount": 25500,
+                "median_price_change_pct": 2.3,
+                "previous_disclosed_count": 428,
+                "previous_disclosure_rate_pct": 63,
+                "previous_median_price": 1125000,
+                "previous_sold_count": 679,
+                "previous_usable_price_count": 428,
+                "previous_window_end": "2026-05-23",
+                "previous_window_start": "2026-05-02",
+                "price_direction": "stable",
+                "price_persistence": "intermediate_confirmed",
+                "sample_status": "eligible",
+                "tape_direction": "cooling",
+                "tape_price_relationship": "tape_leads_price",
+                "warnings": "median_and_constant_mix_direction_differ"
+              },
+              "8w": {
+                "adjusted_price_change_pct": 0,
+                "candidate_strata": 6,
+                "confidence": "MEDIUM",
+                "current_disclosed_count": 802,
+                "current_disclosure_rate_pct": 60.8,
+                "current_median_price": 1133500,
+                "current_sold_count": 1320,
+                "current_usable_price_count": 802,
+                "current_window_end": "2026-06-20",
+                "current_window_start": "2026-05-02",
+                "eligible_strata": 5,
+                "median_price_change_amount": -11500,
+                "median_price_change_pct": -1,
+                "previous_disclosed_count": 910,
+                "previous_disclosure_rate_pct": 60,
+                "previous_median_price": 1145000,
+                "previous_sold_count": 1517,
+                "previous_usable_price_count": 910,
+                "previous_window_end": "2026-04-25",
+                "previous_window_start": "2026-03-07",
+                "price_direction": "stable",
+                "price_persistence": "intermediate_confirmed",
+                "sample_status": "eligible",
+                "tape_direction": "cooling",
+                "tape_price_relationship": "tape_leads_price",
+                "warnings": null
+              }
+            }
+          },
+          "horizons": {
+            "12w": {
+              "adjusted_price_change_pct": -5.8,
+              "candidate_strata": 21,
+              "confidence": "HIGH",
+              "current_disclosed_count": 2776,
+              "current_disclosure_rate_pct": 61.7,
+              "current_median_price": 1418888,
+              "current_sold_count": 4499,
+              "current_usable_price_count": 2775,
+              "current_window_end": "2026-06-20",
+              "current_window_start": "2026-04-04",
+              "eligible_strata": 13,
+              "median_price_change_amount": -116112,
+              "median_price_change_pct": -7.6,
+              "previous_disclosed_count": 3778,
+              "previous_disclosure_rate_pct": 63.3,
+              "previous_median_price": 1535000,
+              "previous_sold_count": 5970,
+              "previous_usable_price_count": 3771,
+              "previous_window_end": "2026-03-28",
+              "previous_window_start": "2026-01-10",
+              "price_direction": "falling",
+              "price_persistence": "intermediate_confirmed",
+              "sample_status": "eligible",
+              "tape_direction": "sharply_cooling",
+              "tape_price_relationship": "confirmed_weakness",
+              "warnings": null
+            },
+            "4w": {
+              "adjusted_price_change_pct": 1.6,
+              "candidate_strata": 20,
+              "confidence": "MEDIUM",
+              "current_disclosed_count": 912,
+              "current_disclosure_rate_pct": 58.7,
+              "current_median_price": 1440250,
+              "current_sold_count": 1554,
+              "current_usable_price_count": 912,
+              "current_window_end": "2026-06-20",
+              "current_window_start": "2026-05-30",
+              "eligible_strata": 11,
+              "median_price_change_amount": -39750,
+              "median_price_change_pct": -2.7,
+              "previous_disclosed_count": 1126,
+              "previous_disclosure_rate_pct": 62.8,
+              "previous_median_price": 1480000,
+              "previous_sold_count": 1794,
+              "previous_usable_price_count": 1125,
+              "previous_window_end": "2026-05-23",
+              "previous_window_start": "2026-05-02",
+              "price_direction": "stable",
+              "price_persistence": "intermediate_confirmed",
+              "sample_status": "eligible",
+              "tape_direction": "cooling",
+              "tape_price_relationship": "tape_leads_price",
+              "warnings": "median_and_constant_mix_direction_differ"
+            },
+            "8w": {
+              "adjusted_price_change_pct": -1.1,
+              "candidate_strata": 20,
+              "confidence": "HIGH",
+              "current_disclosed_count": 2038,
+              "current_disclosure_rate_pct": 60.9,
+              "current_median_price": 1460000,
+              "current_sold_count": 3348,
+              "current_usable_price_count": 2037,
+              "current_window_end": "2026-06-20",
+              "current_window_start": "2026-05-02",
+              "eligible_strata": 13,
+              "median_price_change_amount": -26000,
+              "median_price_change_pct": -1.7,
+              "previous_disclosed_count": 2494,
+              "previous_disclosure_rate_pct": 61.4,
+              "previous_median_price": 1486000,
+              "previous_sold_count": 4062,
+              "previous_usable_price_count": 2487,
+              "previous_window_end": "2026-04-25",
+              "previous_window_start": "2026-03-07",
+              "price_direction": "stable",
+              "price_persistence": "intermediate_confirmed",
+              "sample_status": "eligible",
+              "tape_direction": "cooling",
+              "tape_price_relationship": "tape_leads_price",
+              "warnings": null
+            }
+          },
+          "summary": {
+            "adjusted_price_change_pct_12w": -5.8,
+            "confidence_12w": "HIGH",
+            "directions": {
+              "12w": "falling",
+              "4w": "stable",
+              "8w": "stable"
+            },
+            "house_median_price_change_pct_12w": -7.8,
+            "median_price_change_pct_12w": -7.6,
+            "price_persistence": "intermediate_confirmed",
+            "tape_price_relationship_12w": "confirmed_weakness",
+            "unit_townhouse_median_price_change_pct_12w": -5.1,
+            "warnings_12w": null
+          }
+        }
+      },
+      "scope_note": "Sold-auction prices only. Median price is descriptive; constant-mix adjusted movement is the primary analytical price-change measure.",
+      "warnings": []
+    },
+    "price_confirmation": {
+      "authority": "derived (sold-auction constant-mix)",
+      "available": true,
+      "cities": {
+        "Melbourne": {
+          "dwelling_12w": [
+            {
+              "adjusted_price_change_pct": -3.6,
+              "confidence": "HIGH",
+              "direction": "falling",
+              "segment": "House"
+            },
+            {
+              "adjusted_price_change_pct": -2.2,
+              "confidence": "HIGH",
+              "direction": "falling",
+              "segment": "Townhouse"
+            },
+            {
+              "adjusted_price_change_pct": -4.6,
+              "confidence": "HIGH",
+              "direction": "falling",
+              "segment": "Unit/Apartment"
+            },
+            {
+              "adjusted_price_change_pct": null,
+              "confidence": "LOW",
+              "direction": "inconclusive",
+              "segment": "Villa"
+            }
+          ],
+          "horizons": {
+            "12w": {
+              "adjusted_price_change_pct": -3.6,
+              "candidate_strata": 20,
+              "confidence": "HIGH",
+              "direction": "falling",
+              "disclosure_rate_pct": 68,
+              "eligible_strata": 11,
+              "tape_price_relationship": "confirmed_weakness"
+            },
+            "4w": {
+              "adjusted_price_change_pct": 2.4,
+              "candidate_strata": 17,
+              "confidence": "HIGH",
+              "direction": "rising",
+              "disclosure_rate_pct": 65.4,
+              "eligible_strata": 10,
+              "tape_price_relationship": "price_leads_tape"
+            },
+            "8w": {
+              "adjusted_price_change_pct": -1.1,
+              "candidate_strata": 19,
+              "confidence": "HIGH",
+              "direction": "stable",
+              "disclosure_rate_pct": 66.5,
+              "eligible_strata": 11,
+              "tape_price_relationship": "inconclusive"
+            }
+          }
+        },
+        "Sydney": {
+          "dwelling_12w": [
+            {
+              "adjusted_price_change_pct": -7.1,
+              "confidence": "HIGH",
+              "direction": "falling",
+              "segment": "House"
+            },
+            {
+              "adjusted_price_change_pct": -7.8,
+              "confidence": "HIGH",
+              "direction": "falling",
+              "segment": "Townhouse"
+            },
+            {
+              "adjusted_price_change_pct": -2.2,
+              "confidence": "HIGH",
+              "direction": "falling",
+              "segment": "Unit/Apartment"
+            },
+            {
+              "adjusted_price_change_pct": -0.2,
+              "confidence": "MEDIUM",
+              "direction": "stable",
+              "segment": "Villa"
+            }
+          ],
+          "horizons": {
+            "12w": {
+              "adjusted_price_change_pct": -5.8,
+              "candidate_strata": 21,
+              "confidence": "HIGH",
+              "direction": "falling",
+              "disclosure_rate_pct": 61.7,
+              "eligible_strata": 13,
+              "tape_price_relationship": "confirmed_weakness"
+            },
+            "4w": {
+              "adjusted_price_change_pct": 1.6,
+              "candidate_strata": 20,
+              "confidence": "MEDIUM",
+              "direction": "stable",
+              "disclosure_rate_pct": 58.7,
+              "eligible_strata": 11,
+              "tape_price_relationship": "tape_leads_price"
+            },
+            "8w": {
+              "adjusted_price_change_pct": -1.1,
+              "candidate_strata": 20,
+              "confidence": "HIGH",
+              "direction": "stable",
+              "disclosure_rate_pct": 60.9,
+              "eligible_strata": 13,
+              "tape_price_relationship": "tape_leads_price"
+            }
+          }
+        }
+      },
+      "scope_note": "Confirmation/divergence vs the tape \u2014 not fair value, not a forecast.",
+      "warnings": []
+    }
+  },
+  "source_files": {
+    "breadth": {
+      "latest_week": "2026-06-20",
+      "present": true,
+      "rows": 4572
+    },
+    "city_assessment": {
+      "latest_week": "2026-06-20",
+      "present": true,
+      "rows": 2
+    },
+    "local": {
+      "latest_week": "2026-06-20",
+      "present": true,
+      "rows": 3243
+    },
+    "outcomes": {
+      "latest_week": "2026-06-20",
+      "present": true,
+      "rows": 508
+    },
+    "price": {
+      "latest_week": "2026-06-20",
+      "present": true,
+      "rows": 30
+    },
+    "price_condition": {
+      "latest_week": "2026-06-20",
+      "present": true,
+      "rows": 18
+    },
+    "supply_city": {
+      "latest_week": "2026-06-20",
+      "present": true,
+      "rows": 508
+    },
+    "supply_dwelling": {
+      "latest_week": "2026-06-20",
+      "present": true,
+      "rows": 1015
+    },
+    "tape": {
+      "latest_week": "2026-06-20",
+      "present": true,
+      "rows": 508
+    }
+  },
+  "warnings": [
+    "demand_participation: FHB for Sydney uses the national (AUS) fallback \u2014 not NSW data",
+    "demand_participation: FHB for Melbourne uses the national (AUS) fallback \u2014 not VIC data"
+  ]
+}

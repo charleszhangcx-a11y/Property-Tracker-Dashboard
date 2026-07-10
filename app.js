@@ -9,16 +9,27 @@ const DOMAIN_RESULT_ORDER = [
   "Cancelled",
 ];
 const MISSING_COUNCIL_VALUE = "__MISSING_COUNCIL__";
+// Max detail rows rendered per result section. Counts/medians/trends are still
+// computed over the full filtered set; only the rendered table is capped so the
+// browser never builds hundreds of thousands of DOM rows at once.
+const RECORD_RENDER_CAP = 200;
+const MAP_VIRTUAL_PADDING_RATIO = 1;
 
 const state = {
   snapshot: null,
   auctionHistory: null,
+  lgaBoundaries: null,
+  salBoundaries: null,
+  mapLayer: "suburb",
+  councilMapViewBox: null,
   filters: {
     city: "SYDNEY",
     auctionMonth: "ALL",
     council: "ALL",
+    suburbs: [],
     outcome: "ALL",
     dwelling: "ALL",
+    bedroom: "ALL",
     search: "",
     stationRange: "ANY",
     shoppingRange: "ANY",
@@ -45,14 +56,75 @@ async function loadSnapshot() {
   const response = await fetch("data/latest.json", { cache: "no-store" });
   if (!response.ok) throw new Error("No dashboard snapshot found. Run python3 scripts/build_dashboard.py first.");
   state.snapshot = await response.json();
-  state.auctionHistory = await loadAuctionHistory();
+  // Paint the lightweight header immediately; the heavy row-level data loads next.
+  try { renderMeta(); } catch (_error) {}
+  setLoadingStatus("Loading auction records...");
+  // Row-level records live in a separate file so the first screen stays small.
+  // Fall back to inline records for older (un-split) builds.
+  state.snapshot.auction_records = await loadAuctionRecords(state.snapshot);
+  state.lgaBoundaries = await loadLgaBoundaries();
+  state.salBoundaries = await loadSalBoundaries();
   hydrateFilters();
   render();
+  // Trend history is large and only feeds the trend charts, so load it after the
+  // main page is interactive, then refresh just the trend panels.
+  const trendLoading = `<div class="empty-state">Loading trend history...</div>`;
+  for (const id of ["trendChart", "marketTrendChart"]) {
+    const el = byId(id);
+    if (el) el.innerHTML = trendLoading;
+  }
+  loadAuctionHistory().then((history) => {
+    state.auctionHistory = history;
+    try {
+      renderPriceTrends();
+      renderMarketTrends();
+    } catch (_error) {}
+  });
+}
+
+function setLoadingStatus(message) {
+  const el = byId("snapshotMeta");
+  if (el && message) el.textContent = message;
+}
+
+async function loadAuctionRecords(snapshot) {
+  if (Array.isArray(snapshot.auction_records) && snapshot.auction_records.length) {
+    return snapshot.auction_records;
+  }
+  const file = snapshot.auction_records_file || "data/auction_records.json";
+  try {
+    const response = await fetch(file, { cache: "no-store" });
+    if (!response.ok) return snapshot.auction_records || [];
+    const doc = await response.json();
+    return Array.isArray(doc) ? doc : (doc.auction_records || []);
+  } catch (_error) {
+    return snapshot.auction_records || [];
+  }
 }
 
 async function loadAuctionHistory() {
   try {
     const response = await fetch("data/auction_history.json", { cache: "no-store" });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch (_error) {
+    return null;
+  }
+}
+
+async function loadLgaBoundaries() {
+  try {
+    const response = await fetch("data/lga_boundaries.json", { cache: "no-store" });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch (_error) {
+    return null;
+  }
+}
+
+async function loadSalBoundaries() {
+  try {
+    const response = await fetch("data/sal_boundaries.json", { cache: "no-store" });
     if (!response.ok) return null;
     return await response.json();
   } catch (_error) {
@@ -81,6 +153,7 @@ function hydrateFilters() {
   );
   state.filters.auctionMonth = byId("auctionMonthFilter").value;
   refreshCouncilFilter();
+  refreshSuburbFilter();
 
   const results = resultCategories(snapshot.auction_records || []).map((result) => [result, result]);
   fillSelect(byId("outcomeFilter"), [["ALL", "All results"], ...results], state.filters.outcome);
@@ -92,6 +165,12 @@ function hydrateFilters() {
   ]).sort();
   fillSelect(byId("dwellingFilter"), [["ALL", "All dwellings"], ...dwellings.map((item) => [item, title(item)])], state.filters.dwelling);
   state.filters.dwelling = byId("dwellingFilter").value;
+
+  const bedroomSelect = byId("bedroomFilter");
+  if (bedroomSelect) {
+    bedroomSelect.value = state.filters.bedroom;
+    state.filters.bedroom = bedroomSelect.value;
+  }
 }
 
 function refreshCouncilFilter() {
@@ -110,9 +189,29 @@ function refreshCouncilFilter() {
   state.filters.council = byId("councilFilter").value;
 }
 
+function refreshSuburbFilter() {
+  const records = (state.snapshot?.auction_records || []).filter((item) => {
+    if (state.filters.city !== "ALL" && item.city !== state.filters.city) return false;
+    if (!auctionMonthMatches(item)) return false;
+    return councilMatches(item);
+  });
+  const suburbOptions = uniqueSuburbOptions(records);
+  const validValues = new Set(suburbOptions.map(([value]) => value));
+  state.filters.suburbs = selectedSuburbKeys().filter((value) => validValues.has(value));
+  fillMultiSelect(byId("suburbFilter"), [["ALL", "All suburbs"], ...suburbOptions], state.filters.suburbs);
+}
+
 function fillSelect(select, options, preferred) {
   select.innerHTML = options.map(([value, label]) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join("");
   select.value = options.some(([value]) => value === preferred) ? preferred : "ALL";
+}
+
+function fillMultiSelect(select, options, preferredValues) {
+  const preferred = new Set((preferredValues || []).filter((value) => value !== "ALL"));
+  select.innerHTML = options.map(([value, label]) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join("");
+  for (const option of select.options) {
+    option.selected = preferred.size ? preferred.has(option.value) : option.value === "ALL";
+  }
 }
 
 function unique(values) {
@@ -159,14 +258,66 @@ function councilMatches(item) {
   return council === state.filters.council;
 }
 
+function suburbFilterKey(item) {
+  return `${item.city || ""}|${item.suburb || ""}`;
+}
+
+function splitSuburbKey(value) {
+  const [city, ...suburbParts] = String(value || "").split("|");
+  return { city, suburb: suburbParts.join("|") };
+}
+
+function suburbFilterLabel(value) {
+  const { city, suburb } = splitSuburbKey(value);
+  return state.filters.city === "ALL" ? `${title(suburb)}, ${title(city)}` : title(suburb);
+}
+
+function uniqueSuburbOptions(records) {
+  const options = new Map();
+  for (const item of records) {
+    if (!item.suburb) continue;
+    const value = suburbFilterKey(item);
+    if (!options.has(value)) options.set(value, suburbFilterLabel(value));
+  }
+  return [...options.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+}
+
+function selectedSuburbKeys() {
+  return state.filters.suburbs || [];
+}
+
+function hasSuburbFilter() {
+  return selectedSuburbKeys().length > 0;
+}
+
+function suburbMatches(item) {
+  const selected = selectedSuburbKeys();
+  return !selected.length || selected.includes(suburbFilterKey(item));
+}
+
+function selectedMultiValues(select) {
+  const values = [...select.selectedOptions].map((option) => option.value);
+  if (values.includes("ALL")) return [];
+  return values.filter((value) => value !== "ALL");
+}
+
 function auctionMonthMatches(item) {
   return state.filters.auctionMonth === "ALL" || itemAuctionMonth(item) === state.filters.auctionMonth;
+}
+
+function bedroomMatches(item) {
+  const filter = state.filters.bedroom;
+  if (!filter || filter === "ALL") return true;
+  const beds = Number(item.bedrooms);
+  if (!Number.isFinite(beds)) return false;
+  return filter === "5+" ? beds >= 5 : beds === Number(filter);
 }
 
 function render() {
   renderMeta();
   renderPresentationNotes();
   renderSummary();
+  renderCouncilMap();
   renderAuctionRows();
   renderSourceComparison();
   renderPriceTrends();
@@ -337,7 +488,9 @@ function latestAuctionRecords() {
 function hasRecordOnlyFilter() {
   return Boolean(state.filters.search.trim())
     || state.filters.council !== "ALL"
+    || hasSuburbFilter()
     || state.filters.dwelling !== "ALL"
+    || state.filters.bedroom !== "ALL"
     || state.filters.outcome !== "ALL"
     || hasDistanceFilters();
 }
@@ -367,8 +520,10 @@ function filteredAuctionRecords() {
     if (city !== "ALL" && item.city !== city) return false;
     if (!auctionMonthMatches(item)) return false;
     if (!councilMatches(item)) return false;
+    if (!suburbMatches(item)) return false;
     if (outcome !== "ALL" && item.result !== outcome) return false;
     if (dwelling !== "ALL" && item.dwelling_type !== dwelling) return false;
+    if (!bedroomMatches(item)) return false;
     if (!withinDistanceRange(item, "station", state.filters.stationRange)) return false;
     if (!withinDistanceRange(item, "shopping_centre", state.filters.shoppingRange)) return false;
     if (!withinDistanceRange(item, "grocery", state.filters.groceryRange)) return false;
@@ -410,6 +565,479 @@ function filteredAuctionRecords() {
     ].join(" ").toLowerCase();
     return haystack.includes(term);
   });
+}
+
+function councilMapRecords(layer = "council") {
+  const { city, outcome, dwelling, search } = state.filters;
+  const term = search.trim().toLowerCase();
+  const baseRecords = (state.snapshot.auction_records || []).filter((item) => {
+    if (city !== "ALL" && item.city !== city) return false;
+    if (!auctionMonthMatches(item)) return false;
+    if (layer !== "council" && !councilMatches(item)) return false;
+    if (layer !== "suburb" && !suburbMatches(item)) return false;
+    if (outcome !== "ALL" && item.result !== outcome) return false;
+    if (dwelling !== "ALL" && item.dwelling_type !== dwelling) return false;
+    if (!bedroomMatches(item)) return false;
+    if (!withinDistanceRange(item, "station", state.filters.stationRange)) return false;
+    if (!withinDistanceRange(item, "shopping_centre", state.filters.shoppingRange)) return false;
+    if (!withinDistanceRange(item, "grocery", state.filters.groceryRange)) return false;
+    if (!withinDistanceRange(item, "school", state.filters.schoolRange)) return false;
+    return layer === "suburb" ? Boolean(item.suburb) : Boolean(councilName(item));
+  });
+  if (!term) return baseRecords;
+  return baseRecords.filter((item) => {
+    const haystack = [
+      item.address,
+      item.suburb,
+      item.council,
+      item.lga,
+      item.agency,
+      item.agent,
+      item.result,
+    ].join(" ").toLowerCase();
+    return haystack.includes(term);
+  });
+}
+
+function renderCouncilMap() {
+  const target = byId("councilMap");
+  if (!target) return;
+  const layer = state.mapLayer === "council" ? "council" : "suburb";
+  const boundaryData = boundaryDataForLayer(layer);
+  if (!boundaryData?.features?.length) {
+    const script = layer === "suburb" ? "scripts/build_sal_boundaries.py" : "scripts/build_lga_boundaries.py";
+    target.innerHTML = `<div class="empty-state">${mapLayerTitle(layer)} boundary data is not loaded. Run python3 ${script} and rebuild the dashboard bundle.</div>`;
+    return;
+  }
+  const metrics = councilMapMetrics(councilMapRecords(layer), layer);
+  const cityFeatures = boundaryData.features
+    .filter((feature) => cityMatchesBoundary(feature))
+    .map((feature) => ({ feature, metric: metricForBoundary(feature, metrics) }));
+  const matchedCityFeatures = cityFeatures.filter((item) => boundaryHasDashboardMatch(item.feature));
+  const features = layer === "suburb"
+    ? (matchedCityFeatures.length ? matchedCityFeatures : cityFeatures)
+    : cityFeatures;
+  const bounds = geoBounds(features.map((item) => item.feature));
+  const mappedFeatures = features.filter((item) => item.metric);
+  const metadata = boundaryData.metadata || {};
+  const matchNote = layer === "suburb" && Number.isFinite(metadata.matched_record_pct)
+    ? ` ${metadata.matched_record_pct}% of row records have a matched suburb boundary; uncolored background suburbs provide geographic context.`
+    : "";
+  byId("councilMapContext").textContent = `${trendFilterContext()} ${mapLayerTitle(layer).toLowerCase()}-level row-record clearance using ABS boundaries; pale areas have no matching records under the current filters.${matchNote}`;
+  if (!features.length) {
+    target.innerHTML = `<div class="empty-state">No mapped ${mapLayerTitle(layer).toLowerCase()} records match the current filters.</div>`;
+    return;
+  }
+  const width = 980;
+  const height = 520;
+  const project = projectionForBounds(bounds, width, height);
+  const viewBox = state.councilMapViewBox || { x: 0, y: 0, width, height };
+  const shapes = features
+    .sort((a, b) => Number(Boolean(a.metric)) - Number(Boolean(b.metric)) || (a.metric?.auction_count || 0) - (b.metric?.auction_count || 0))
+    .map(({ feature, metric }) => renderCouncilShape(feature, metric, project, layer))
+    .join("");
+  const rows = mappedFeatures
+    .sort((a, b) => b.metric.auction_count - a.metric.auction_count)
+    .slice(0, layer === "suburb" ? 14 : 10)
+    .map(({ feature, metric }) => renderCouncilMapRow(feature, metric, layer))
+    .join("");
+  target.innerHTML = `
+    <div class="council-map-grid">
+      <div class="council-map-canvas">
+        <div class="map-layer-toggle" aria-label="Map boundary layer">
+          <button type="button" class="${layer === "suburb" ? "active" : ""}" onclick="setMapLayer('suburb')">Suburb</button>
+          <button type="button" class="${layer === "council" ? "active" : ""}" onclick="setMapLayer('council')">Council</button>
+        </div>
+        <div class="council-map-toolbar" aria-label="Council map controls">
+          <button type="button" onclick="zoomCouncilMap(0.75)">+</button>
+          <button type="button" onclick="zoomCouncilMap(1.25)">-</button>
+          <button type="button" onclick="resetCouncilMap()">Reset</button>
+        </div>
+        <svg id="councilMapSvg" viewBox="${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}" data-width="${width}" data-height="${height}" role="img" aria-labelledby="councilMapTitle councilMapDesc" onwheel="handleCouncilMapWheel(event)" onpointerdown="startCouncilMapPan(event)" onpointermove="moveCouncilMapPan(event)" onpointerup="endCouncilMapPan(event)" onpointerleave="endCouncilMapPan(event)">
+          <title id="councilMapTitle">${mapLayerTitle(layer)} clearance choropleth</title>
+          <desc id="councilMapDesc">ABS ${layer === "suburb" ? "SAL" : "LGA"} boundaries colored by filtered auction clearance.</desc>
+          <rect class="map-background" x="${-width}" y="${-height}" width="${width * 3}" height="${height * 3}"></rect>
+          ${shapes}
+        </svg>
+      </div>
+      <aside class="council-map-list">
+        <div id="councilMapHover" class="council-map-hover">
+          <span class="map-list-label">Hover detail</span>
+          <strong>Move over a ${mapLayerTitle(layer).toLowerCase()}</strong>
+          <small>Click a boundary to apply the ${mapLayerTitle(layer).toLowerCase()} filter.</small>
+        </div>
+        <span class="map-list-label">Largest filtered ${mapLayerTitle(layer).toLowerCase()}s</span>
+        ${rows}
+      </aside>
+    </div>
+  `;
+}
+
+let councilMapPan = null;
+
+function zoomCouncilMap(factor, center = null) {
+  const svg = byId("councilMapSvg");
+  if (!svg) return;
+  const baseWidth = Number(svg.dataset.width || 980);
+  const baseHeight = Number(svg.dataset.height || 520);
+  const current = state.councilMapViewBox || { x: 0, y: 0, width: baseWidth, height: baseHeight };
+  const minWidth = baseWidth / 6;
+  const maxWidth = baseWidth;
+  const nextWidth = Math.max(minWidth, Math.min(maxWidth, current.width * factor));
+  const nextHeight = nextWidth * (baseHeight / baseWidth);
+  const cx = center?.x ?? (current.x + current.width / 2);
+  const cy = center?.y ?? (current.y + current.height / 2);
+  state.councilMapViewBox = constrainCouncilMapViewBox({
+    x: cx - ((cx - current.x) / current.width) * nextWidth,
+    y: cy - ((cy - current.y) / current.height) * nextHeight,
+    width: nextWidth,
+    height: nextHeight,
+  }, baseWidth, baseHeight);
+  applyCouncilMapViewBox();
+}
+
+function resetCouncilMap() {
+  state.councilMapViewBox = null;
+  applyCouncilMapViewBox();
+}
+
+function handleCouncilMapWheel(event) {
+  event.preventDefault();
+  const svg = event.currentTarget;
+  const center = svgPointFromEvent(svg, event);
+  zoomCouncilMap(event.deltaY < 0 ? 0.82 : 1.18, center);
+}
+
+function startCouncilMapPan(event) {
+  if (event.button !== 0) return;
+  const svg = event.currentTarget;
+  svg.setPointerCapture?.(event.pointerId);
+  councilMapPan = { pointerId: event.pointerId, start: svgPointFromEvent(svg, event), original: currentCouncilMapViewBox(svg) };
+}
+
+function moveCouncilMapPan(event) {
+  if (!councilMapPan || councilMapPan.pointerId !== event.pointerId) return;
+  const svg = event.currentTarget;
+  const point = svgPointFromEvent(svg, event);
+  const baseWidth = Number(svg.dataset.width || 980);
+  const baseHeight = Number(svg.dataset.height || 520);
+  const original = councilMapPan.original;
+  state.councilMapViewBox = constrainCouncilMapViewBox({
+    x: original.x + councilMapPan.start.x - point.x,
+    y: original.y + councilMapPan.start.y - point.y,
+    width: original.width,
+    height: original.height,
+  }, baseWidth, baseHeight);
+  applyCouncilMapViewBox();
+}
+
+function endCouncilMapPan(event) {
+  if (councilMapPan?.pointerId === event.pointerId) councilMapPan = null;
+}
+
+function currentCouncilMapViewBox(svg) {
+  const baseWidth = Number(svg.dataset.width || 980);
+  const baseHeight = Number(svg.dataset.height || 520);
+  return state.councilMapViewBox || { x: 0, y: 0, width: baseWidth, height: baseHeight };
+}
+
+function applyCouncilMapViewBox() {
+  const svg = byId("councilMapSvg");
+  if (!svg) return;
+  const box = currentCouncilMapViewBox(svg);
+  svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.width} ${box.height}`);
+}
+
+function svgPointFromEvent(svg, event) {
+  const box = currentCouncilMapViewBox(svg);
+  const rect = svg.getBoundingClientRect();
+  return {
+    x: box.x + ((event.clientX - rect.left) / rect.width) * box.width,
+    y: box.y + ((event.clientY - rect.top) / rect.height) * box.height,
+  };
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function constrainCouncilMapViewBox(box, baseWidth, baseHeight) {
+  const limits = councilMapPanLimits(box, baseWidth, baseHeight);
+  return {
+    x: clamp(box.x, limits.minX, limits.maxX),
+    y: clamp(box.y, limits.minY, limits.maxY),
+    width: box.width,
+    height: box.height,
+  };
+}
+
+function councilMapPanLimits(box, baseWidth, baseHeight) {
+  const slackX = box.width < baseWidth ? baseWidth * MAP_VIRTUAL_PADDING_RATIO : 0;
+  const slackY = box.height < baseHeight ? baseHeight * MAP_VIRTUAL_PADDING_RATIO : 0;
+  return {
+    minX: -slackX,
+    maxX: baseWidth - box.width + slackX,
+    minY: -slackY,
+    maxY: baseHeight - box.height + slackY,
+  };
+}
+
+function councilMapMetrics(records, layer = "council") {
+  const metrics = new Map();
+  for (const item of records) {
+    const stateName = cleanMapKey(item.state);
+    const boundary = cleanMapKey(layer === "suburb" ? item.suburb : councilName(item));
+    if (!stateName || !boundary) continue;
+    const key = boundaryKey(stateName, boundary);
+    if (!metrics.has(key)) {
+      metrics.set(key, { state: stateName, boundary, auction_count: 0, sold_count: 0, pass_in_count: 0, withdrawn_count: 0 });
+    }
+    const metric = metrics.get(key);
+    metric.auction_count += 1;
+    if (isSoldResult(item.result)) metric.sold_count += 1;
+    if (isPassInResult(item.result)) metric.pass_in_count += 1;
+    if (isWithdrawnResult(item.result)) metric.withdrawn_count += 1;
+  }
+  for (const metric of metrics.values()) {
+    const denominator = metric.sold_count + metric.pass_in_count;
+    metric.clearance_rate_pct = denominator ? (metric.sold_count / denominator) * 100 : null;
+    metric.market_class = councilMapClass(metric.clearance_rate_pct, metric.auction_count);
+  }
+  return metrics;
+}
+
+function renderCouncilShape(feature, metric, project, layer) {
+  const path = geoPath(feature.geometry, project);
+  const boundary = clickBoundaryForFeature(feature, metric, layer);
+  const selected = boundaryIsSelected(feature, boundary, layer) ? " selected" : "";
+  const label = feature.properties?.label || title(boundary);
+  const hasDashboardMatch = (feature.properties?.aliases || []).length > 0;
+  const mapKey = mapBoundaryDomKey(layer, feature, boundary);
+  const className = metric ? metric.market_class : hasDashboardMatch ? "no-data" : "context-only";
+  const titleText = metric
+    ? `${label}: clearance ${fmtPct(metric.clearance_rate_pct)}, ${fmtNumber(metric.auction_count)} records, ${fmtNumber(metric.sold_count)} sold, ${fmtNumber(metric.pass_in_count)} passed in`
+    : hasDashboardMatch
+      ? `${label}: no matching records under the current filters`
+      : `${label}: boundary context only`;
+  const hover = `onmouseenter="handleMapBoundaryHover(${jsArg(label)}, ${jsArg(boundary)}, ${jsArg(layer)}, ${jsArg(JSON.stringify(metric || {}))}, ${hasDashboardMatch ? "true" : "false"}, ${jsArg(mapKey)})" onmouseleave="clearMapBoundaryHover()"`;
+  const focus = `onfocus="handleMapBoundaryHover(${jsArg(label)}, ${jsArg(boundary)}, ${jsArg(layer)}, ${jsArg(JSON.stringify(metric || {}))}, ${hasDashboardMatch ? "true" : "false"}, ${jsArg(mapKey)})" onblur="clearMapBoundaryHover()"`;
+  const action = hasDashboardMatch
+    ? `tabindex="0" role="button" onclick="selectBoundaryFromMap(${jsArg(layer)}, ${jsArg(boundary)}, ${jsArg(feature.properties?.city || "")})" ${hover} ${focus}`
+    : `${hover}`;
+  return `<path class="council-map-area ${className}${selected}" data-map-key="${escapeHtml(mapKey)}" d="${path}" ${action}><title>${escapeHtml(titleText)}</title></path>`;
+}
+
+function renderCouncilMapRow(feature, metric, layer) {
+  const boundary = clickBoundaryForFeature(feature, metric, layer);
+  const selected = boundaryIsSelected(feature, boundary, layer) ? " selected" : "";
+  const label = feature.properties?.label || title(boundary);
+  const mapKey = mapBoundaryDomKey(layer, feature, boundary);
+  return `<button class="council-map-row ${metric.market_class}${selected}" type="button" onclick="selectBoundaryFromMap(${jsArg(layer)}, ${jsArg(boundary)}, ${jsArg(feature.properties?.city || "")})" onmouseenter="handleMapBoundaryHover(${jsArg(label)}, ${jsArg(boundary)}, ${jsArg(layer)}, ${jsArg(JSON.stringify(metric || {}))}, true, ${jsArg(mapKey)})" onfocus="handleMapBoundaryHover(${jsArg(label)}, ${jsArg(boundary)}, ${jsArg(layer)}, ${jsArg(JSON.stringify(metric || {}))}, true, ${jsArg(mapKey)})" onmouseleave="clearMapBoundaryHover()" onblur="clearMapBoundaryHover()">
+    <span>${escapeHtml(feature.properties?.label || title(boundary))}</span>
+    <strong>${fmtPct(metric.clearance_rate_pct)}</strong>
+    <small>${fmtNumber(metric.auction_count)} records</small>
+  </button>`;
+}
+
+function metricForBoundary(feature, metrics) {
+  const stateName = cleanMapKey(feature.properties?.state);
+  const aliases = feature.properties?.aliases || [];
+  if (!aliases.length) return null;
+  for (const alias of aliases) {
+    const metric = metrics.get(boundaryKey(stateName, cleanMapKey(alias)));
+    if (metric) return metric;
+  }
+  return null;
+}
+
+function clickBoundaryForFeature(feature, metric, layer) {
+  const fallback = layer === "suburb" ? feature.properties?.suburb : feature.properties?.council;
+  const aliases = feature.properties?.aliases || [fallback];
+  const matching = metric ? aliases.find((alias) => cleanMapKey(alias) === metric.boundary) : "";
+  return matching || metric?.boundary || aliases[0] || fallback || "";
+}
+
+function boundaryIsSelected(feature, boundary, layer) {
+  if (layer === "suburb") {
+    return selectedSuburbKeys().includes(suburbBoundaryKey(feature.properties?.city || "", boundary));
+  }
+  return cleanMapKey(state.filters.council) === cleanMapKey(boundary);
+}
+
+function boundaryDataForLayer(layer) {
+  return layer === "suburb" ? state.salBoundaries : state.lgaBoundaries;
+}
+
+function mapLayerTitle(layer) {
+  return layer === "suburb" ? "Suburb" : "Council";
+}
+
+function suburbBoundaryKey(city, suburb) {
+  return `${city || ""}|${suburb || ""}`;
+}
+
+function cityMatchesBoundary(feature) {
+  if (state.filters.city === "SYDNEY") return feature.properties?.state === "NSW";
+  if (state.filters.city === "MELBOURNE") return feature.properties?.state === "VIC";
+  return true;
+}
+
+function boundaryHasDashboardMatch(feature) {
+  return (feature.properties?.aliases || []).length > 0;
+}
+
+function mapBoundaryDomKey(layer, feature, boundary) {
+  return `${layer}|${cleanMapKey(feature.properties?.state)}|${cleanMapKey(boundary)}`;
+}
+
+function geoBounds(features) {
+  const coords = features.flatMap((feature) => flattenCoordinates(feature.geometry?.coordinates || []));
+  const xs = coords.map((point) => point[0]);
+  const ys = coords.map((point) => point[1]);
+  return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+}
+
+function projectionForBounds(bounds, width, height) {
+  const pad = 28;
+  const xSpan = Math.max(0.01, bounds.maxX - bounds.minX);
+  const ySpan = Math.max(0.01, bounds.maxY - bounds.minY);
+  const scale = Math.min((width - pad * 2) / xSpan, (height - pad * 2) / ySpan);
+  const usedWidth = xSpan * scale;
+  const usedHeight = ySpan * scale;
+  const offsetX = (width - usedWidth) / 2;
+  const offsetY = (height - usedHeight) / 2;
+  return ([x, y]) => [offsetX + (x - bounds.minX) * scale, offsetY + (bounds.maxY - y) * scale];
+}
+
+function geoPath(geometry, project) {
+  if (!geometry) return "";
+  const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+  return polygons.flatMap((polygon) => polygon.map((ring) => {
+    return ring.map((point, index) => {
+      const [x, y] = project(point);
+      return `${index ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join("") + "Z";
+  })).join("");
+}
+
+function flattenCoordinates(value) {
+  if (!Array.isArray(value)) return [];
+  if (typeof value[0] === "number") return [value];
+  return value.flatMap(flattenCoordinates);
+}
+
+function councilMapClass(clearanceRate, sampleSize) {
+  if (sampleSize < 10 || !Number.isFinite(clearanceRate)) return "thin";
+  if (clearanceRate >= 65) return "strong";
+  if (clearanceRate >= 50) return "balanced";
+  return "soft";
+}
+
+function isSoldResult(result) {
+  return ["Sold", "Sold prior to auction", "Sold after auction"].includes(result);
+}
+
+function isPassInResult(result) {
+  return ["Passed in", "Passed in max bid"].includes(result);
+}
+
+function isWithdrawnResult(result) {
+  return ["Withdrawn", "Postponed", "Cancelled"].includes(result);
+}
+
+function cleanMapKey(value) {
+  return String(value || "").trim().toUpperCase();
+}
+
+function boundaryKey(stateName, council) {
+  return `${stateName}|${council}`;
+}
+
+function fmtPct(value) {
+  return Number.isFinite(value) ? `${Math.round(value)}%` : "n/a";
+}
+
+function showCouncilMapDetail(label, boundary, layer, metricJson, hasDashboardMatch = true) {
+  const target = byId("councilMapHover");
+  if (!target) return;
+  let metric = {};
+  try {
+    metric = JSON.parse(metricJson || "{}");
+  } catch (_error) {}
+  const hasData = Number.isFinite(metric.auction_count);
+  target.innerHTML = hasData
+    ? `<span class="map-list-label">Hover detail</span>
+      <strong>${escapeHtml(label)}</strong>
+      <small>${fmtPct(metric.clearance_rate_pct)} clearance | ${fmtNumber(metric.auction_count)} records</small>
+      <small>${fmtNumber(metric.sold_count)} sold | ${fmtNumber(metric.pass_in_count)} passed in | ${fmtNumber(metric.withdrawn_count)} withdrawn</small>`
+    : hasDashboardMatch
+      ? `<span class="map-list-label">Hover detail</span>
+      <strong>${escapeHtml(label)}</strong>
+      <small>No matching records under the current filters.</small>
+      <small>Click to filter to ${escapeHtml(title(boundary))}.</small>`
+      : `<span class="map-list-label">Hover detail</span>
+      <strong>${escapeHtml(label)}</strong>
+      <small>Boundary context only.</small>
+      <small>This suburb/locality is in the ABS boundary layer but is not matched to a dashboard suburb filter.</small>`;
+}
+
+function handleMapBoundaryHover(label, boundary, layer, metricJson, hasDashboardMatch, mapKey) {
+  showCouncilMapDetail(label, boundary, layer, metricJson, hasDashboardMatch);
+  setHoveredMapBoundary(mapKey);
+}
+
+function setHoveredMapBoundary(mapKey) {
+  for (const path of document.querySelectorAll(".council-map-area.hover-linked")) {
+    path.classList.remove("hover-linked");
+  }
+  if (!mapKey) return;
+  const target = document.querySelector(`.council-map-area[data-map-key="${cssEscape(mapKey)}"]`);
+  if (target) target.classList.add("hover-linked");
+}
+
+function clearMapBoundaryHover() {
+  setHoveredMapBoundary("");
+}
+
+function cssEscape(value) {
+  if (window.CSS?.escape) return CSS.escape(value);
+  return String(value || "").replace(/["\\]/g, "\\$&");
+}
+
+function jsString(value) {
+  return JSON.stringify(String(value || ""));
+}
+
+function jsArg(value) {
+  return escapeHtml(jsString(value));
+}
+
+function setMapLayer(layer) {
+  state.mapLayer = layer === "council" ? "council" : "suburb";
+  state.councilMapViewBox = null;
+  renderCouncilMap();
+}
+
+function selectBoundaryFromMap(layer, boundary, city) {
+  if (layer === "suburb") {
+    state.filters.council = "ALL";
+    state.filters.suburbs = boundary ? [suburbBoundaryKey(city, boundary)] : [];
+    const councilSelect = byId("councilFilter");
+    if (councilSelect) councilSelect.value = "ALL";
+    refreshSuburbFilter();
+    render();
+    return;
+  }
+  selectCouncilFromMap(boundary);
+}
+
+function selectCouncilFromMap(council) {
+  state.filters.council = council || "ALL";
+  state.filters.suburbs = [];
+  const select = byId("councilFilter");
+  if (select) select.value = state.filters.council;
+  refreshSuburbFilter();
+  render();
 }
 
 function withinDistanceRange(item, category, rangeValue) {
@@ -584,13 +1212,17 @@ function renderMarketTrendChart() {
   const maxSold = Math.max(...rows.map((item) => item.sold_count || 0), 1);
   const soldPadding = Math.max(Math.ceil(maxSold * 0.08), 1);
   const soldMax = maxSold + soldPadding;
-  const pctTicks = [100, 75, 50, 25, 0];
+  const pctMin = 50;
+  const pctTicks = [100, 90, 80, 70, 60, 50];
   const soldTicks = [soldMax, soldMax / 2, 0];
   const xFor = (week) => {
     if (weeks.length === 1) return margin.left + plotWidth / 2;
     return margin.left + (weeks.indexOf(week) / (weeks.length - 1)) * plotWidth;
   };
-  const yPct = (value) => margin.top + ((100 - value) / 100) * plotHeight;
+  const yPct = (value) => {
+    const clamped = Math.max(pctMin, Math.min(100, value));
+    return margin.top + ((100 - clamped) / (100 - pctMin)) * plotHeight;
+  };
   const ySold = (value) => margin.top + ((soldMax - value) / soldMax) * plotHeight;
   const linePath = (points, yFor) => points
     .map((point, index) => `${index ? "L" : "M"} ${xFor(point.week_end).toFixed(1)} ${yFor(point.value).toFixed(1)}`)
@@ -613,9 +1245,9 @@ function renderMarketTrendChart() {
     const y = ySold(tick);
     return `<text class="chart-axis chart-axis-secondary" x="${width - margin.right + 10}" y="${(y + 4).toFixed(1)}">${escapeHtml(fmtNumber(Math.round(tick)))}</text>`;
   }).join("");
-  const xLabels = weeks.map((week) => {
+  const xLabels = thinAxisTicks(weeks, 10).map((week) => {
     const x = xFor(week);
-    return `<text class="chart-axis" x="${x.toFixed(1)}" y="${height - 24}" text-anchor="middle">${escapeHtml(shortWeekLabel(week))}</text>`;
+    return `<text class="chart-axis" x="${x.toFixed(1)}" y="${height - 24}" text-anchor="middle">${escapeHtml(monthAxisLabel(week))}</text>`;
   }).join("");
   const clearancePath = clearancePoints.length > 1
     ? `<path class="chart-line" d="${linePath(clearancePoints, yPct)}" stroke="#2457a6"></path>`
@@ -624,12 +1256,6 @@ function renderMarketTrendChart() {
   const soldPath = soldPoints.length > 1
     ? `<path class="chart-line chart-line-dashed" d="${linePath(soldPoints, ySold)}" stroke="${soldColor}"></path>`
     : "";
-  const clearanceDots = clearancePoints.map((point) => `<circle class="chart-point" cx="${xFor(point.week_end).toFixed(1)}" cy="${yPct(point.value).toFixed(1)}" r="4.5" fill="#2457a6">
-    <title>${escapeHtml(point.week_end)} clearance: ${escapeHtml(point.value)}%</title>
-  </circle>`).join("");
-  const soldDots = soldPoints.map((point) => `<circle class="chart-point" cx="${xFor(point.week_end).toFixed(1)}" cy="${ySold(point.value).toFixed(1)}" r="4.5" fill="${soldColor}">
-    <title>${escapeHtml(point.week_end)} sold count: ${escapeHtml(fmtNumber(point.value))}</title>
-  </circle>`).join("");
   const axisNote = weeks.length === 1
     ? `<text class="chart-note" x="${width - margin.right}" y="${height - 12}" text-anchor="end">One saved auction week</text>`
     : "";
@@ -652,8 +1278,6 @@ function renderMarketTrendChart() {
     ${xLabels}
     ${clearancePath}
     ${soldPath}
-    ${clearanceDots}
-    ${soldDots}
     ${axisNote}
   </svg>`;
 }
@@ -692,8 +1316,10 @@ function filteredHistoryFacts() {
     if (city !== "ALL" && item.city !== city) return false;
     if (!auctionMonthMatches(item)) return false;
     if (!councilMatches(item)) return false;
+    if (!suburbMatches(item)) return false;
     if (outcome !== "ALL" && item.result !== outcome) return false;
     if (dwelling !== "ALL" && item.dwelling_type !== dwelling) return false;
+    if (!bedroomMatches(item)) return false;
     if (!withinDistanceRange(item, "station", state.filters.stationRange)) return false;
     if (!withinDistanceRange(item, "shopping_centre", state.filters.shoppingRange)) return false;
     if (!withinDistanceRange(item, "grocery", state.filters.groceryRange)) return false;
@@ -721,8 +1347,8 @@ function filteredHistoryFacts() {
 }
 
 function trendGroupForFact(fact) {
-  const suburb = selectedTrendSuburb();
-  if (suburb) {
+  if (hasSuburbFilter() || selectedSearchTrendSuburb()) {
+    const suburb = fact.suburb || "Unknown suburb";
     return {
       key: `suburb|${fact.city || ""}|${suburb}`,
       label: `${title(suburb)}, ${title(fact.city)}`,
@@ -817,9 +1443,9 @@ function renderTrendChart() {
       <text class="chart-axis" x="${margin.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end">${escapeHtml(fmtCompactMoney(tick))}</text>
     </g>`;
   }).join("");
-  const xLabels = weeks.map((week) => {
+  const xLabels = thinAxisTicks(weeks, 10).map((week) => {
     const x = xFor(week);
-    return `<text class="chart-axis" x="${x.toFixed(1)}" y="${height - 24}" text-anchor="middle">${escapeHtml(shortWeekLabel(week))}</text>`;
+    return `<text class="chart-axis" x="${x.toFixed(1)}" y="${height - 24}" text-anchor="middle">${escapeHtml(monthAxisLabel(week))}</text>`;
   }).join("");
   const lines = series.map((item, index) => {
     const color = colors[index % colors.length];
@@ -829,14 +1455,7 @@ function renderTrendChart() {
     const path = seriesPoints.length > 1
       ? `<path class="chart-line" d="${seriesPoints.map((point, pointIndex) => `${pointIndex ? "L" : "M"} ${xFor(point.week_end).toFixed(1)} ${yFor(point.median_price).toFixed(1)}`).join(" ")}" stroke="${color}"></path>`
       : "";
-    const dots = seriesPoints.map((point) => {
-      const x = xFor(point.week_end);
-      const y = yFor(point.median_price);
-      return `<circle class="chart-point" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${color}">
-        <title>${escapeHtml(item.label)} ${escapeHtml(point.week_end)}: ${escapeHtml(fmtMoney(point.median_price))}</title>
-      </circle>`;
-    }).join("");
-    return `${path}${dots}`;
+    return path;
   }).join("");
   const legend = series.map((item, index) => {
     const color = colors[index % colors.length];
@@ -896,13 +1515,36 @@ function shortWeekLabel(value) {
   return text.length >= 10 ? text.slice(5, 10) : text;
 }
 
-function selectedTrendSuburb() {
+function monthAxisLabel(value) {
+  const text = String(value || "");
+  if (!/^\d{4}-\d{2}/.test(text)) return shortWeekLabel(text);
+  const date = new Date(`${text.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return text.slice(0, 7);
+  return date.toLocaleDateString("en-AU", { month: "short", year: "2-digit", timeZone: "UTC" });
+}
+
+// Thin a long week list down to a readable set of evenly-spaced axis ticks
+// (keeps the first and last week), so 250 weekly points don't render 250
+// overlapping x-axis labels.
+function thinAxisTicks(weeks, maxTicks) {
+  if (weeks.length <= maxTicks) return weeks.slice();
+  const step = Math.ceil(weeks.length / maxTicks);
+  const picked = [];
+  for (let i = 0; i < weeks.length; i += step) picked.push(weeks[i]);
+  const last = weeks[weeks.length - 1];
+  if (picked[picked.length - 1] !== last) picked.push(last);
+  return picked;
+}
+
+function selectedSearchTrendSuburb() {
   const term = normalizeSearchValue(state.filters.search);
   if (!term) return "";
   const records = (state.snapshot.auction_records || []).filter((item) => {
     if (state.filters.city !== "ALL" && item.city !== state.filters.city) return false;
     if (!councilMatches(item)) return false;
+    if (!suburbMatches(item)) return false;
     if (state.filters.dwelling !== "ALL" && item.dwelling_type !== state.filters.dwelling) return false;
+    if (!bedroomMatches(item)) return false;
     return auctionMonthMatches(item);
   });
   const match = records.find((item) => normalizeSearchValue(item.suburb) === term);
@@ -918,10 +1560,18 @@ function trendFilterContext() {
   } else if (state.filters.council !== "ALL") {
     pieces.push(title(state.filters.council));
   }
+  if (hasSuburbFilter()) pieces.push(suburbFilterSummary());
   if (state.filters.dwelling !== "ALL") pieces.push(title(state.filters.dwelling));
+  if (state.filters.bedroom !== "ALL") pieces.push(`${state.filters.bedroom} bed`);
   if (state.filters.outcome !== "ALL") pieces.push(state.filters.outcome);
   if (state.filters.search.trim()) pieces.push(`Search: ${state.filters.search.trim()}`);
   return pieces.join(" | ");
+}
+
+function suburbFilterSummary() {
+  const labels = selectedSuburbKeys().map(suburbFilterLabel);
+  if (labels.length <= 2) return labels.join(", ");
+  return `${labels.slice(0, 2).join(", ")} +${labels.length - 2} suburbs`;
 }
 
 function renderPriceTrendRow(item) {
@@ -959,7 +1609,7 @@ function renderSuburbMovements() {
     return;
   }
   if (!movements.length) {
-    byId("suburbMovement").innerHTML = `<div class="empty-state">Suburb movement rankings need at least two weeks with ${fmtNumber(history.min_sample_size || 5)} priced sales per suburb.</div>`;
+    byId("suburbMovement").innerHTML = `<div class="empty-state">Legacy diagnostic suburb comparisons need at least two weeks with ${fmtNumber(history.min_sample_size || 5)} priced sales per suburb.</div>`;
     return;
   }
   byId("suburbMovement").innerHTML = movements.map((item) => {
@@ -1017,11 +1667,16 @@ function emptyRecordMessage() {
 function renderRecordSection(result, records) {
   if (!records.length) return "";
   const className = resultClass(result);
+  const shown = records.slice(0, RECORD_RENDER_CAP);
+  const capNote = records.length > shown.length
+    ? `<p class="record-cap-note">Showing the first ${shown.length.toLocaleString("en-AU")} of ${records.length.toLocaleString("en-AU")} records. Refine the filters (city, council, suburb, result) or open the inspector to see the full list.</p>`
+    : "";
   return `<section class="record-category">
     <div class="record-category-header">
       <h3>${escapeHtml(result)}</h3>
       <span class="status-pill ${escapeHtml(className)}">${records.length.toLocaleString("en-AU")} records</span>
     </div>
+    ${capNote}
     <div class="table-wrap">
       <table>
         <thead>
@@ -1039,7 +1694,7 @@ function renderRecordSection(result, records) {
             <th>Agency</th>
           </tr>
         </thead>
-        <tbody>${records.map(renderRecordRow).join("")}</tbody>
+        <tbody>${shown.map(renderRecordRow).join("")}</tbody>
       </table>
     </div>
   </section>`;
@@ -1307,15 +1962,22 @@ function wireEvents() {
   byId("cityFilter").addEventListener("change", (event) => {
     state.filters.city = event.target.value;
     refreshCouncilFilter();
+    refreshSuburbFilter();
     render();
   });
   byId("auctionMonthFilter").addEventListener("change", (event) => {
     state.filters.auctionMonth = event.target.value;
     refreshCouncilFilter();
+    refreshSuburbFilter();
     render();
   });
   byId("councilFilter").addEventListener("change", (event) => {
     state.filters.council = event.target.value;
+    refreshSuburbFilter();
+    render();
+  });
+  byId("suburbFilter").addEventListener("change", (event) => {
+    state.filters.suburbs = selectedMultiValues(event.target);
     render();
   });
   byId("outcomeFilter").addEventListener("change", (event) => {
@@ -1324,6 +1986,10 @@ function wireEvents() {
   });
   byId("dwellingFilter").addEventListener("change", (event) => {
     state.filters.dwelling = event.target.value;
+    render();
+  });
+  byId("bedroomFilter").addEventListener("change", (event) => {
+    state.filters.bedroom = event.target.value;
     render();
   });
   byId("searchFilter").addEventListener("input", (event) => {

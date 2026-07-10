@@ -3,30 +3,50 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Auction Records Dashboard</title>
+    <title>Property Market Tape Review</title>
     <link rel="stylesheet" href="styles.css?v=council-trends-20260524" />
   </head>
   <body>
     <header class="topbar">
       <div>
-        <h1>Auction Records Dashboard</h1>
+        <h1>Property Market Tape Review</h1>
         <p id="snapshotMeta">Loading latest snapshot...</p>
       </div>
-      <button id="reloadButton" class="primary-button" type="button">Refresh</button>
+      <div class="topbar-actions">
+        <!-- Monthly mature-data review generated from existing analytical outputs by
+             build_property_market_review.py --dashboard-dir. -->
+        <a class="primary-button" href="property_market_review.html" target="_blank" rel="noopener"
+           title="Monthly mature-data Property Market Review">Market Review</a>
+        <button id="reloadButton" class="primary-button" type="button">Refresh</button>
+      </div>
     </header>
 
     <main>
+      <nav class="mo-nav" aria-label="Dashboard sections">
+        <a href="#marketOverview">Market Overview</a>
+        <a href="#councilMap">Market Map</a>
+        <a href="#auctionCards">Auction Explorer</a>
+        <a href="#dataQuality">Data Quality</a>
+        <a href="property_market_review.html" target="_blank" rel="noopener">Full Market Review ↗</a>
+      </nav>
+
+      <section id="marketOverview" class="panel" aria-label="Market overview">
+        <div class="panel-header"><h2>Market Overview</h2></div>
+        <p class="mo-dim">Loading market overview…</p>
+      </section>
+
       <section class="purpose-panel" aria-labelledby="purposeHeading">
         <div class="purpose-copy">
-          <span class="eyebrow">Personal property-buying research</span>
+          <span class="eyebrow">Sydney &amp; Melbourne auction-market evidence</span>
           <h2 id="purposeHeading">Purpose / How to read this</h2>
           <p>
-            This dashboard uses saved auction records to help decide which areas are worth watching,
-            whether the market looks hotter or cooler, whether recent prices look reasonable in our own data,
-            and where available convenience and distance data adds useful context.
+            This dashboard presents auction-market evidence for Sydney and Melbourne. It is a
+            descriptive market-tape review focused on regime, supply and liquidity, price
+            confirmation, breadth, local modifiers, and data quality.
           </p>
           <p>
-            Use it as a practical watchlist and discussion tool, not as a valuation report.
+            Use it as a facts-first market-condition review. It is not a valuation,
+            suburb-ranking, forecast, recommendation, fair-value, cheap/expensive, or buy/sell tool.
           </p>
         </div>
         <div class="presentation-stats" aria-label="Current dashboard status">
@@ -52,8 +72,9 @@
         <article class="note-card">
           <h2>Simple analytical frame</h2>
           <p>
-            For this version, focus on area watchlists, market trend direction, rough price interpretation
-            from saved auction records, and basic convenience context where distance data exists.
+            Read city Market Tape first, then supply/liquidity, Price Condition, breadth,
+            and city-relative local modifiers. Structural distance context is supplementary
+            and does not produce a property or suburb recommendation.
           </p>
         </article>
         <article class="note-card">
@@ -68,10 +89,10 @@
           <h2>Current limitations</h2>
           <ul>
             <li>Distance data is incomplete and should be treated as supplementary.</li>
-            <li>Price interpretation is based on available auction/sold records, not internet valuations.</li>
+            <li>Sold-price evidence is descriptive and subject to disclosure and composition limits; it is not fair value.</li>
             <li>Some records have missing prices or incomplete metadata.</li>
-            <li>Trend analysis is currently limited by the available history.</li>
-            <li>April backfill may be considered later only if needed for a better trend baseline.</li>
+            <li>Pre-May 2026 records are lightweight historical rows focused on address, suburb, result, and price.</li>
+            <li>Market-level summaries and row-level records can use different reporting completeness rules.</li>
           </ul>
         </article>
       </section>
@@ -95,6 +116,12 @@
             <option value="ALL">All councils</option>
           </select>
         </label>
+        <label class="wide-control">
+          Suburbs
+          <select id="suburbFilter" multiple size="5">
+            <option value="ALL">All suburbs</option>
+          </select>
+        </label>
         <label>
           Result
           <select id="outcomeFilter">
@@ -105,6 +132,17 @@
           Dwelling
           <select id="dwellingFilter">
             <option value="ALL">All dwellings</option>
+          </select>
+        </label>
+        <label>
+          Bedrooms
+          <select id="bedroomFilter">
+            <option value="ALL">Any beds</option>
+            <option value="1">1 bed</option>
+            <option value="2">2 beds</option>
+            <option value="3">3 beds</option>
+            <option value="4">4 beds</option>
+            <option value="5+">5+ beds</option>
           </select>
         </label>
         <label>
@@ -154,6 +192,22 @@
       </section>
 
       <section id="summary" class="summary-grid" aria-label="Auction summary"></section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Market Map</h2>
+            <p id="councilMapContext">Suburb and council row-record clearance using ABS boundaries.</p>
+          </div>
+          <div class="map-legend" aria-label="Council map legend">
+            <span><i class="legend-swatch strong"></i>High clearance</span>
+            <span><i class="legend-swatch balanced"></i>Balanced</span>
+            <span><i class="legend-swatch soft"></i>Soft</span>
+            <span><i class="legend-swatch thin"></i>Thin sample</span>
+          </div>
+        </div>
+        <div id="councilMap" class="council-map" aria-label="Suburb and council boundary map"></div>
+      </section>
 
       <section class="panel">
         <div id="auctionCards" class="auction-card-grid"></div>
@@ -232,7 +286,8 @@
               </table>
             </div>
           </div>
-          <div id="suburbMovement" class="movement-list compact"></div>
+          <!-- Legacy ranked suburb-movement diagnostics remain in compatibility data/code only. -->
+          <div id="suburbMovement" class="movement-list compact" hidden aria-hidden="true"></div>
         </div>
       </section>
 
@@ -249,7 +304,6 @@
                 <option value="price">Price</option>
                 <option value="area">Area</option>
                 <option value="sold_month">Sold month</option>
-                <option value="buyer_fit">Buyer fit</option>
                 <option value="station_distance">Train distance</option>
                 <option value="shopping_distance">Shopping centre distance</option>
                 <option value="grocery_distance">Groceries distance</option>
@@ -296,8 +350,14 @@
           </table>
         </div>
       </section>
+
+      <section id="dataQuality" class="panel" aria-label="Data quality and system status">
+        <div class="panel-header"><h2>Data Quality &amp; System Status</h2></div>
+        <p class="mo-dim">Loading system status…</p>
+      </section>
     </main>
 
     <script src="app.js?v=council-trends-20260524"></script>
+    <script defer src="market_overview.js?v=v1-20260622"></script>
   </body>
 </html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property Market Review</title>
+<style>
+@page { size: A4; margin: 14mm; }
+*{box-sizing:border-box;}
+body{margin:0;color:#172126;background:#fff;font-family:"Helvetica Neue",Arial,sans-serif;font-size:10.5pt;line-height:1.45;}
+.wrap{max-width:1000px;margin:0 auto;padding:18px;}
+.cover{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #172126;padding-bottom:10px;}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:8.5pt;color:#5f6c73;margin:0;}
+h1{font-size:21pt;margin:2px 0;font-weight:740;}
+h2{font-size:13pt;margin:0 0 5px;padding-bottom:2px;border-bottom:1.5px solid #172126;font-weight:720;}
+h2 .n{color:#2457a6;}
+h3{font-size:11pt;margin:8px 0 4px;font-weight:700;}
+h3 .status{font-size:9pt;color:#5f6c73;font-weight:600;}
+p{margin:4px 0;} .muted{color:#5f6c73;} .small{font-size:9pt;}
+section{border:1px solid #d4dbdf;border-radius:8px;padding:12px 14px;margin:12px 0;break-inside:avoid;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.citycol,.card2{min-width:0;}
+.card2{border:1px solid #d4dbdf;border-radius:6px;padding:8px 10px;background:#fcfdfd;}
+.card2 .status{font-size:9pt;color:#5f6c73;}
+.statuspanel{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin:12px 0;padding:12px 14px;border:1.5px solid #2f7d57;border-radius:8px;background:#f2f7f4;}
+.statuspanel.stale{border-color:#b66a1b;background:#fbf5ec;}
+.statuspanel h2{border:0;margin:0 0 4px;padding:0;}
+.statuspanel h2 span{text-transform:uppercase;letter-spacing:.04em;}
+.statuskv{margin:0;}
+.frontlinks{display:flex;gap:10px;align-items:center;margin:8px 0;color:#5f6c73;font-size:9pt;}
+.frontlinks a{color:#2457a6;font-weight:700;text-decoration:none;}
+.frontlinks a:hover{text-decoration:underline;}
+table{width:100%;border-collapse:collapse;font-size:9pt;margin:4px 0;}
+th,td{border:1px solid #d4dbdf;padding:3px 6px;text-align:left;vertical-align:top;}
+th{background:#eef2f4;font-weight:650;}
+table.kv th{width:46%;background:#f5f8f9;}
+table.tiny{font-size:8pt;}
+.chip{display:inline-block;background:#eef2f4;border-radius:9px;padding:0 7px;font-size:8pt;font-weight:650;}
+.src{font-size:8.5pt;border-left:3px solid #2457a6;background:#eef3f8;padding:4px 8px;margin:4px 0;}
+.src.rowlevel{border-color:#b66a1b;background:#f6f0e7;} .src.mixed{border-color:#287d89;background:#e9f3f4;}
+.disclaimer{font-size:9pt;color:#5f6c73;font-style:italic;border:1px solid #d4dbdf;border-radius:6px;padding:6px 10px;}
+.warnbar{background:#fbf0e7;border:1px solid #e6c9a8;border-radius:6px;padding:6px 10px;font-size:9pt;color:#8a5a1e;}
+.notready{color:#a94343;background:#fbf0f0;border:1px solid #eccccc;border-radius:6px;padding:6px 9px;font-size:9pt;}
+.lims{margin:4px 0 4px 16px;} .lims li{margin:3px 0;}
+.printbtn{border:1px solid #d4dbdf;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:10pt;}
+.foot{color:#5f6c73;font-size:8.5pt;border-top:1px solid #d4dbdf;padding-top:6px;margin-top:12px;}
+code{background:#eef2f4;padding:0 4px;border-radius:4px;font-size:9pt;}
+@media print{ .printbtn{display:none;} body{font-size:9.5pt;} .wrap{max-width:none;padding:0;} section{break-inside:avoid;} *{-webkit-print-color-adjust:exact;print-color-adjust:exact;} }
+@media (max-width:760px){ .twocol,.statuspanel{grid-template-columns:1fr;} .cover,.frontlinks{display:block;} }
+</style></head><body><div class="wrap">
+<header class="cover">
+  <div><p class="eyebrow">Property Tracker · v1.x · Market Review</p>
+  <h1>Property Market Review</h1>
+  <p class="muted">Sydney &amp; Melbourne · mature owner period <strong>May 2026</strong>
+  (representative week ending <strong>2026-05-30</strong>) · generated 2026-07-10</p></div>
+  <button class="printbtn" onclick="window.print()">Print / Save as PDF</button>
+</header>
+
+    <div class="statuspanel current">
+      <div>
+        <p class="eyebrow">Owner front door</p>
+        <h2>Market Review status: <span>current</span></h2>
+        <p>Current for the monthly T-2 mature cadence: owner interpretation uses May 2026 (representative week ending 2026-05-30). Existing outcome rows still carry preliminary flags; see warnings.</p>
+      </div>
+      <table class="kv statuskv">
+        <tr><th>Owner cadence</th><td>monthly T-2 mature-data</td></tr>
+        <tr><th>Latest mature analytical period</th><td>May 2026</td></tr>
+        <tr><th>Representative week used</th><td>2026-05-30</td></tr>
+        <tr><th>Latest available analytical week</th><td>2026-06-20</td></tr>
+        <tr><th>Latest available imported data</th><td>2026-06-20</td></tr>
+        <tr><th>Newer / preliminary data</th><td>2026-06-06 to 2026-06-20 (diagnostic only)</td></tr>
+        <tr><th>Current for mature cadence</th><td>yes, with source warnings</td></tr>
+        <tr><th>Latest completed Saturday at build time</th><td>2026-07-04</td></tr>
+        <tr><th>Build date/time</th><td>2026-07-10T06:59:20+00:00</td></tr>
+        <tr><th>Dashboard data-quality week</th><td>2026-06-06</td></tr>
+      </table>
+    </div>
+    <div class="frontlinks">
+      <a href="#how-to-read">How to read this</a>
+      <span>Generated from existing outputs only; no methodology, thresholds, rankings, valuation, prediction, or signals are added here.</span>
+    </div>
+    <p class="muted small"><strong>Freshness and data warnings:</strong></p>
+    <ul class="lims"><li>Newer imported weeks 2026-06-06 to 2026-06-20 are held as preliminary/diagnostic context, not the owner interpretation period.</li><li>Latest imported Domain week 2026-06-20 trails latest completed Saturday 2026-07-04; this is a weekly pipeline diagnostic, not a mature-cadence staleness flag.</li><li>Dashboard data-quality JSON week 2026-06-06 does not match latest available analytical week 2026-06-20; data-quality figures are diagnostic.</li><li>Selected mature-period auction outcomes for Melbourne, Sydney are marked preliminary in the existing outcomes output.</li><li>Newer diagnostic auction outcomes for Melbourne, Sydney are marked preliminary in the existing outcomes output.</li></ul>
+
+
+<p class="disclaimer">Descriptive monthly mature-data review of existing analytical outputs. Newer weekly data is diagnostic
+until it enters the monthly T-2 cadence. No master score, suburb ranking, buy/sell signal, fair value, or forecast.
+City regime is primary; local observations are relative modifiers. Stage 2 is City Auction-Market Evidence and Assessment.</p>
+<section><h2><span class="n">1.</span> Executive Market Review</h2><div class="src domain">Owner interpretation uses May 2026 (representative week ending 2026-05-30). Latest available imported data may extend beyond this period, but newer weeks are diagnostic only until they enter the monthly T-2 mature cadence.</div><div class="twocol">
+        <div class="card2">
+          <h3>Sydney <span class="status">weak / stable</span></h3>
+          <table class="kv">
+            <tr><th>Short-term headline direction</th><td>stable</td></tr>
+            <tr><th>12w Market Tape direction</th><td>sharply cooling</td></tr>
+            <tr><th>Persistence</th><td>divergent</td></tr>
+            <tr><th>Market functioning</th><td>healthy</td></tr>
+            <tr><th>12w City Assessment</th><td>supported</td></tr>
+            <tr><th>Price condition <span class="muted">(12w)</span></th><td>falling; adjusted -2.8%; median -3.6%</td></tr>
+            <tr><th>Price persistence</th><td>short term reversal</td></tr>
+            <tr><th>Interpretation</th><td>The 4-week tape has stabilised, but the 8 and 12-week trends remain cooling.</td></tr>
+          </table>
+        </div>
+        <div class="card2">
+          <h3>Melbourne <span class="status">weak / stable</span></h3>
+          <table class="kv">
+            <tr><th>Short-term headline direction</th><td>stable</td></tr>
+            <tr><th>12w Market Tape direction</th><td>cooling</td></tr>
+            <tr><th>Persistence</th><td>divergent</td></tr>
+            <tr><th>Market functioning</th><td>healthy</td></tr>
+            <tr><th>12w City Assessment</th><td>supported</td></tr>
+            <tr><th>Price condition <span class="muted">(12w)</span></th><td>falling; adjusted -2.0%; median +0.2%</td></tr>
+            <tr><th>Price persistence</th><td>short term reversal</td></tr>
+            <tr><th>Interpretation</th><td>The 4-week tape has stabilised, but the 8 and 12-week trends remain cooling.</td></tr>
+          </table>
+        </div></div><p class="muted small">City regime is the primary read. City Assessment uses the 12-week assessment horizon, so a short-term stable headline can coexist with supported longer-horizon cooling evidence. There is deliberately <strong>no single market-health score</strong>; each layer is shown on its own terms.</p></section><section><h2><span class="n">2.</span> What changed since the prior mature period</h2><p class="muted small">Compares May 2026 representative week 2026-05-30 against April 2026 representative week 2026-04-25. Basis: existing weekly labels for the latest common weekly reading in each mature month; no monthly aggregate is computed. “No material change” means the displayed source label did not change; no new threshold, aggregate, or score is introduced.</p><div class="twocol">
+        <div class="citycol"><h3>Sydney <span class="status">4 compared label(s) changed</span></h3>
+          <table class="kv"><tr><th>Market Tape regime / direction</th><td>soft / cooling -&gt; weak / stable</td></tr><tr><th>Persistence</th><td>intermediate confirmed -&gt; divergent</td></tr><tr><th>Price Condition</th><td>rising / divergent -&gt; falling / short term reversal; adjusted +2.7% -&gt; -2.8%</td></tr><tr><th>Breadth</th><td>no material change (broad cooling)</td></tr><tr><th>City Assessment</th><td>complicated -&gt; supported</td></tr></table>
+        </div>
+        <div class="citycol"><h3>Melbourne <span class="status">4 compared label(s) changed</span></h3>
+          <table class="kv"><tr><th>Market Tape regime / direction</th><td>soft / cooling -&gt; weak / stable</td></tr><tr><th>Persistence</th><td>established -&gt; divergent</td></tr><tr><th>Price Condition</th><td>stable / intermediate confirmed -&gt; falling / short term reversal; adjusted +0.9% -&gt; -2.0%</td></tr><tr><th>Breadth</th><td>no material change (broad cooling)</td></tr><tr><th>City Assessment</th><td>complicated -&gt; supported</td></tr></table>
+        </div></div><p class="muted small"><strong>Mature-cadence status:</strong> current</p><ul class="lims"><li>Newer imported weeks 2026-06-06 to 2026-06-20 are held as preliminary/diagnostic context, not the owner interpretation period.</li><li>Latest imported Domain week 2026-06-20 trails latest completed Saturday 2026-07-04; this is a weekly pipeline diagnostic, not a mature-cadence staleness flag.</li><li>Dashboard data-quality JSON week 2026-06-06 does not match latest available analytical week 2026-06-20; data-quality figures are diagnostic.</li><li>Selected mature-period auction outcomes for Melbourne, Sydney are marked preliminary in the existing outcomes output.</li><li>Newer diagnostic auction outcomes for Melbourne, Sydney are marked preliminary in the existing outcomes output.</li></ul></section><section><h2><span class="n">3.</span> Multi-horizon Market Tape (mature period)</h2><div class="twocol">
+        <div class="citycol"><h3>Sydney</h3>
+          <table class="data"><thead><tr><th>Horizon</th><th>Regime / direction</th><th>Clearance</th><th>vs seasonal</th><th>Confidence</th></tr></thead>
+          <tbody><tr><td>4 weeks</td><td>weak / stable</td><td>51.9%</td><td>-15.7%</td><td>HIGH</td></tr><tr><td>8 weeks</td><td>weak / cooling</td><td>53.1%</td><td>-13.1%</td><td>HIGH</td></tr><tr><td>12 weeks</td><td>soft / sharply cooling</td><td>54.4%</td><td>-11.5%</td><td>HIGH</td></tr></tbody></table>
+          <p class="muted small">Persistence: divergent; horizon alignment: short term stabilisation inside cooling longer trend.</p>
+        </div>
+        <div class="citycol"><h3>Melbourne</h3>
+          <table class="data"><thead><tr><th>Horizon</th><th>Regime / direction</th><th>Clearance</th><th>vs seasonal</th><th>Confidence</th></tr></thead>
+          <tbody><tr><td>4 weeks</td><td>weak / stable</td><td>54.4%</td><td>-13.9%</td><td>HIGH</td></tr><tr><td>8 weeks</td><td>weak / cooling</td><td>54.7%</td><td>-12.2%</td><td>HIGH</td></tr><tr><td>12 weeks</td><td>soft / cooling</td><td>55.5%</td><td>-10.5%</td><td>HIGH</td></tr></tbody></table>
+          <p class="muted small">Persistence: divergent; horizon alignment: short term stabilisation inside cooling longer trend.</p>
+        </div></div></section><section><h2><span class="n">4.</span> Price Condition</h2><p class="muted small"><strong>Price Condition</strong> is the owner-facing price pillar. It shows descriptive sold-auction medians beside the constant-mix adjusted movement from Price Confirmation. Median price is descriptive; adjusted movement is the primary analytical price-change measure. It is not fair value and does not forecast prices.</p>
+        <div class="fullcol"><h3>Sydney</h3>
+          <table class="data"><thead><tr><th>Horizon</th><th>Current median</th><th>Median change</th><th>Adjusted change</th><th>Direction</th><th>Persistence</th><th>Tape relationship</th><th>Disclosure</th><th>Usable prices</th><th>Confidence</th></tr></thead>
+          <tbody><tr><td>4w</td><td>$1,500,000</td><td>+8.7%</td><td>+7.5%</td><td>rising</td><td>short term reversal</td><td>price leads tape</td><td>61.4%</td><td>1117</td><td>HIGH</td></tr><tr><td>8w</td><td>$1,427,500</td><td>-10.8%</td><td>-8.4%</td><td>falling</td><td>short term reversal</td><td>confirmed weakness</td><td>62.6%</td><td>2180</td><td>HIGH</td></tr><tr><td>12w</td><td>$1,475,000</td><td>-3.6%</td><td>-2.8%</td><td>falling</td><td>short term reversal</td><td>confirmed weakness</td><td>62.2%</td><td>3526</td><td>HIGH</td></tr></tbody></table>
+          <p class="muted small">House and Unit/Townhouse 12w context: House 12w median -4.2%, adjusted -3.7%; Unit/Townhouse 12w median -3.0%, adjusted -1.8%.</p>
+        </div>
+        <div class="fullcol"><h3>Melbourne</h3>
+          <table class="data"><thead><tr><th>Horizon</th><th>Current median</th><th>Median change</th><th>Adjusted change</th><th>Direction</th><th>Persistence</th><th>Tape relationship</th><th>Disclosure</th><th>Usable prices</th><th>Confidence</th></tr></thead>
+          <tbody><tr><td>4w</td><td>$920,000</td><td>+2.2%</td><td>+3.6%</td><td>rising</td><td>short term reversal</td><td>price leads tape</td><td>64.7%</td><td>1381</td><td>HIGH</td></tr><tr><td>8w</td><td>$907,000</td><td>-4.5%</td><td>-5.4%</td><td>falling</td><td>short term reversal</td><td>confirmed weakness</td><td>69.0%</td><td>2704</td><td>HIGH</td></tr><tr><td>12w</td><td>$921,750</td><td>+0.2%</td><td>-2.0%</td><td>falling</td><td>short term reversal</td><td>confirmed weakness</td><td>67.8%</td><td>4320</td><td>HIGH</td></tr></tbody></table>
+          <p class="muted small">House and Unit/Townhouse 12w context: House 12w median -1.1%, adjusted -2.3%; Unit/Townhouse 12w median -4.0%, adjusted -3.1%.</p>
+        </div></section><section><h2><span class="n">5.</span> Auction activity and supply</h2><div class="src domain">Auction-segment activity. City counts use Domain city-summary denominators.</div><div class="twocol">
+        <div class="citycol"><h3>Sydney</h3>
+          <table class="kv">
+            <tr><th>Scheduled (representative wk)</th><td>1,271</td></tr>
+            <tr><th>Reported</th><td>888</td></tr>
+            <tr><th>Successful</th><td>451</td></tr>
+            <tr><th>Failed (passed-in)</th><td>212</td></tr>
+            <tr><th>Trailing supply 4/8/12w</th><td>4,151 / 7,636 / 13,463</td></tr>
+            <tr><th>vs prior-year norm 4/8/12w</th><td>+29.8% / +31.9% / +45.6%</td></tr>
+            <tr><th>Total sales ($, authoritative)</th><td>$457,703,054</td></tr>
+          </table>
+        </div>
+        <div class="citycol"><h3>Melbourne</h3>
+          <table class="kv">
+            <tr><th>Scheduled (representative wk)</th><td>1,222</td></tr>
+            <tr><th>Reported</th><td>1,034</td></tr>
+            <tr><th>Successful</th><td>564</td></tr>
+            <tr><th>Failed (passed-in)</th><td>344</td></tr>
+            <tr><th>Trailing supply 4/8/12w</th><td>4,201 / 7,698 / 12,759</td></tr>
+            <tr><th>vs prior-year norm 4/8/12w</th><td>+6.6% / +11.2% / +17.5%</td></tr>
+            <tr><th>Total sales ($, authoritative)</th><td>$431,125,554</td></tr>
+          </table>
+        </div></div></section><section><h2><span class="n">6.</span> Absorption and liquidity</h2><div class="src mixed">Pass-in/withdrawal use Domain city-summary denominators; postponement and recurrence bands are row-level diagnostics (do not reconcile to Domain totals; no combined score). Recurrence links campaigns by normalised address+suburb+postcode (identity method shown); events without sufficient identity are excluded, not guessed. Bands are descriptive — long-gap (&gt;180d) is an observed gap, not a claim of a new campaign or vendor intent — and cover the auction segment only, not total market listings.</div><div class="twocol">
+        <div class="citycol"><h3>Sydney</h3>
+          <table class="kv">
+            <tr><th>Pass-in (non-absorption) 12w</th><td>29.0%</td></tr>
+            <tr><th>Withdrawal 12w</th><td>16.0%</td></tr>
+            <tr><th>Campaign sale (representative wk)</th><td>68.0%</td></tr>
+            <tr><th>Postponement (row-level)</th><td>21.6%</td></tr>
+            <tr><th>Recurrence bands (% of eligible events)</th><td>cont ≤30d 14.0% · short 31–90d 3.4% · delayed 91–180d 0.8% · long-gap &gt;180d 0.0%</td></tr><tr><th>Identity method / eligible / insufficient</th><td>normalised address / 1,191 / 6</td></tr>
+          </table>
+        </div>
+        <div class="citycol"><h3>Melbourne</h3>
+          <table class="kv">
+            <tr><th>Pass-in (non-absorption) 12w</th><td>37.8%</td></tr>
+            <tr><th>Withdrawal 12w</th><td>9.1%</td></tr>
+            <tr><th>Campaign sale (representative wk)</th><td>62.1%</td></tr>
+            <tr><th>Postponement (row-level)</th><td>8.8%</td></tr>
+            <tr><th>Recurrence bands (% of eligible events)</th><td>cont ≤30d 7.2% · short 31–90d 2.1% · delayed 91–180d 0.4% · long-gap &gt;180d 0.0%</td></tr><tr><th>Identity method / eligible / insufficient</th><td>normalised address / 1,129 / 1</td></tr>
+          </table>
+        </div></div></section><section><h2><span class="n">7.</span> Breadth</h2><div class="src rowlevel">Row-level breadth shows whether movement is broad, tilted, mixed, or concentrated across eligible local segments; it never replaces city denominators. Eligible vs excluded counts shown; no suburb rankings.</div><div class="twocol">
+        <div class="citycol"><h3>Sydney</h3>
+          <table class="data"><thead><tr><th>Segment</th><th>H</th><th>Label</th><th>Cooling (unwt)</th><th>Cooling (vol)</th><th>Elig/excl</th></tr></thead>
+          <tbody><tr><td>council</td><td>4w</td><td>cooling tilt</td><td>57.7%</td><td>58.5%</td><td>26/57</td></tr><tr><td>council</td><td>8w</td><td>broad cooling</td><td>84.6%</td><td>76.0%</td><td>26/57</td></tr><tr><td>council</td><td>12w</td><td>broad cooling</td><td>100.0%</td><td>100.0%</td><td>15/68</td></tr><tr><td>council dwelling</td><td>12w</td><td>broad cooling</td><td>100.0%</td><td>100.0%</td><td>12/194</td></tr><tr><td>dwelling type</td><td>12w</td><td>broad cooling</td><td>100.0%</td><td>100.0%</td><td>3/1</td></tr></tbody></table>
+        </div>
+        <div class="citycol"><h3>Melbourne</h3>
+          <table class="data"><thead><tr><th>Segment</th><th>H</th><th>Label</th><th>Cooling (unwt)</th><th>Cooling (vol)</th><th>Elig/excl</th></tr></thead>
+          <tbody><tr><td>council</td><td>4w</td><td>mixed or neutral</td><td>46.2%</td><td>47.6%</td><td>26/24</td></tr><tr><td>council</td><td>8w</td><td>broad cooling</td><td>63.0%</td><td>68.5%</td><td>27/23</td></tr><tr><td>council</td><td>12w</td><td>broad cooling</td><td>77.3%</td><td>83.8%</td><td>22/28</td></tr><tr><td>council dwelling</td><td>12w</td><td>broad cooling</td><td>92.3%</td><td>92.8%</td><td>13/118</td></tr><tr><td>dwelling type</td><td>12w</td><td>broad cooling</td><td>100.0%</td><td>100.0%</td><td>3/1</td></tr></tbody></table>
+        </div></div></section><section><h2><span class="n">8.</span> Demand participation (FHB)</h2><table class="kv"><tr><th>FHB share</th><td>36.2%</td></tr><tr><th>Scope</th><td>national fallback</td></tr><tr><th>Period</th><td>2026-Q1</td></tr><tr><th>Source</th><td>ABS Lending Indicators March Quarter 2026 (released 2026-05-13)</td></tr></table><p class="muted small">Demand participation is <strong>context, not a signal</strong>. NSW/VIC state rows are not yet available; the national figure is a documented fallback where state rows are absent. It does not alter the City Assessment automatically.</p></section><section><h2><span class="n">9.</span> City Assessment</h2><div class="src mixed">City Assessment is the formal qualitative Stage 2 synthesis. It is deterministic and non-numeric: no score, no weights, no ranking. Supply/Liquidity and FHB are shown as context rather than hidden inputs.</div><div class="twocol">
+        <div class="citycol"><h3>Sydney <span class="status">supported</span></h3>
+          <table class="kv">
+            <tr><th>Assessment horizon</th><td>12 weeks</td></tr>
+            <tr><th>Short-term headline direction</th><td>stable</td></tr>
+            <tr><th>12w Market Tape direction</th><td>sharply cooling</td></tr>
+            <tr><th>12w Price Condition direction</th><td>falling</td></tr>
+            <tr><th>State</th><td>supported</td></tr>
+            <tr><th>Reason</th><td>price_and_breadth_support_cooling_tape</td></tr>
+            <tr><th>Decision rule</th><td>rule_4_supported_directional_condition</td></tr>
+            <tr><th>Tape / price / breadth</th><td>sharply cooling / confirmed weakness / broad cooling</td></tr>
+            <tr><th>Stage 3 anchor</th><td>supported anchor</td></tr>
+          </table>
+          <p class="muted small"><strong>12-week City Assessment:</strong> supported cooling where the 12-week Market Tape, Price Condition, and Breadth remain cooling; the short-term headline is shown separately and is not the assessment horizon by itself.</p>
+          <p>The city auction-market reading is supported by eligible sold-auction price evidence, with local breadth broadly moving in the same direction.</p>
+          <ol><li>Market Tape hypothesis: weak / sharply_cooling</li><li>Price relationship: confirmed_weakness</li><li>Breadth qualification: broad_cooling</li><li>Decision rule selected: rule_4_supported_directional_condition</li><li>City Assessment state: supported</li><li>Scope caveats: Sydney/Melbourne auction-market evidence only; private treaty not directly confirmed; whole-market listings/DOM/stale stock/vendor discounting absent</li></ol>
+          <p class="muted small">Sydney/Melbourne auction-market evidence only. Auction-market evidence only; this is not a whole-market assessment.</p>
+          <p class="muted small">Price Condition uses disclosed eligible sold-auction transactions. Properties that fail to sell do not produce sale prices, so the sample may be biased toward properties that successfully cleared the auction process. Constant-mix adjustment reduces composition effects but does not remove this selection effect.</p>
+          <p class="muted small">Private-treaty activity is not directly confirmed; whole-market listings, DOM, stale stock and vendor discounting remain absent.</p>
+        </div>
+        <div class="citycol"><h3>Melbourne <span class="status">supported</span></h3>
+          <table class="kv">
+            <tr><th>Assessment horizon</th><td>12 weeks</td></tr>
+            <tr><th>Short-term headline direction</th><td>stable</td></tr>
+            <tr><th>12w Market Tape direction</th><td>cooling</td></tr>
+            <tr><th>12w Price Condition direction</th><td>falling</td></tr>
+            <tr><th>State</th><td>supported</td></tr>
+            <tr><th>Reason</th><td>price_and_breadth_support_cooling_tape</td></tr>
+            <tr><th>Decision rule</th><td>rule_4_supported_directional_condition</td></tr>
+            <tr><th>Tape / price / breadth</th><td>cooling / confirmed weakness / broad cooling</td></tr>
+            <tr><th>Stage 3 anchor</th><td>supported anchor</td></tr>
+          </table>
+          <p class="muted small"><strong>12-week City Assessment:</strong> supported cooling where the 12-week Market Tape, Price Condition, and Breadth remain cooling; the short-term headline is shown separately and is not the assessment horizon by itself.</p>
+          <p>The city auction-market reading is supported by eligible sold-auction price evidence, with local breadth broadly moving in the same direction.</p>
+          <ol><li>Market Tape hypothesis: weak / cooling</li><li>Price relationship: confirmed_weakness</li><li>Breadth qualification: broad_cooling</li><li>Decision rule selected: rule_4_supported_directional_condition</li><li>City Assessment state: supported</li><li>Scope caveats: Sydney/Melbourne auction-market evidence only; private treaty not directly confirmed; whole-market listings/DOM/stale stock/vendor discounting absent</li></ol>
+          <p class="muted small">Sydney/Melbourne auction-market evidence only. Auction-market evidence only; this is not a whole-market assessment.</p>
+          <p class="muted small">Price Condition uses disclosed eligible sold-auction transactions. Properties that fail to sell do not produce sale prices, so the sample may be biased toward properties that successfully cleared the auction process. Constant-mix adjustment reduces composition effects but does not remove this selection effect.</p>
+          <p class="muted small">Private-treaty activity is not directly confirmed; whole-market listings, DOM, stale stock and vendor discounting remain absent.</p>
+        </div></div></section><section><h2><span class="n">10.</span> Relative local modifiers</h2><div class="src rowlevel">Canonical Stage 3 Local Interpretation. City context remains primary; local conclusions are relative to the city. Council and dwelling may be production-eligible only after persistence, sample, and volatility gates pass. Council×dwelling and suburb remain diagnostic.</div><div class="twocol">
+        <div class="citycol"><h3>Sydney</h3>
+          <p class="muted small"><strong>City Anchor Qualification:</strong> supported anchor. City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.</p>
+          <p class="muted small">Price context only: city 12w adjusted -2.8%, persistence short term reversal; dwelling context: House median -4.2%, adjusted -3.7%; Unit/Townhouse median -3.0%, adjusted -1.8%. This does not change Local Interpretation labels or gates.</p>
+          <table class="data"><thead><tr><th>Level</th><th>Segment</th><th>City-relative interpretation</th><th>City tape</th><th>12w breadth</th><th>Persisted weeks</th><th>Stability</th><th>Sample</th><th>Delta</th><th>Excluded</th></tr></thead>
+          <tbody><tr><td>council</td><td>Blacktown</td><td>Blacktown is softer than the city average</td><td>weak / stable</td><td>broad cooling</td><td>8</td><td>stable</td><td>104</td><td>-13.1%</td><td></td></tr><tr><td>council</td><td>Canterbury-Bankstown</td><td>Canterbury-Bankstown is broadly aligned with the city average</td><td>weak / stable</td><td>broad cooling</td><td>5</td><td>stable</td><td>169</td><td>-0.3%</td><td></td></tr><tr><td>council</td><td>Central Coast</td><td>Central Coast is softer than the city average</td><td>weak / stable</td><td>broad cooling</td><td>5</td><td>stable</td><td>34</td><td>-14.2%</td><td></td></tr><tr><td>council</td><td>Inner West</td><td>Inner West is more resilient than the city average</td><td>weak / stable</td><td>broad cooling</td><td>8</td><td>stable</td><td>187</td><td>+9.1%</td><td></td></tr><tr><td>council</td><td>Liverpool</td><td>Liverpool is softer than the city average</td><td>weak / stable</td><td>broad cooling</td><td>8</td><td>stable</td><td>56</td><td>-27.9%</td><td></td></tr><tr><td>council</td><td>Newcastle</td><td>Newcastle is more resilient than the city average</td><td>weak / stable</td><td>broad cooling</td><td>8</td><td>stable</td><td>54</td><td>+25.0%</td><td></td></tr><tr><td>council</td><td>North Sydney</td><td>North Sydney is more resilient than the city average</td><td>weak / stable</td><td>broad cooling</td><td>5</td><td>stable</td><td>94</td><td>+5.5%</td><td></td></tr><tr><td>council</td><td>Parramatta</td><td>Parramatta is broadly aligned with the city average</td><td>weak / stable</td><td>broad cooling</td><td>8</td><td>stable</td><td>137</td><td>+2.3%</td><td></td></tr><tr><td>council</td><td>Randwick</td><td>Randwick is broadly aligned with the city average</td><td>weak / stable</td><td>broad cooling</td><td>4</td><td>stable</td><td>147</td><td>-1.8%</td><td></td></tr><tr><td>council</td><td>Sutherland Shire</td><td>Sutherland Shire is broadly aligned with the city average</td><td>weak / stable</td><td>broad cooling</td><td>8</td><td>stable</td><td>145</td><td>-0.4%</td><td></td></tr></tbody></table>
+          <p class="muted small">Diagnostic only: council×dwelling 252, suburb 1714. Ineligible production-capable rows: council 72, dwelling 0.</p>
+        </div>
+        <div class="citycol"><h3>Melbourne</h3>
+          <p class="muted small"><strong>City Anchor Qualification:</strong> supported anchor. City anchor is supported by eligible sold-auction price evidence and directionally consistent breadth, within auction-market scope.</p>
+          <p class="muted small">Price context only: city 12w adjusted -2.0%, persistence short term reversal; dwelling context: House median -1.1%, adjusted -2.3%; Unit/Townhouse median -4.0%, adjusted -3.1%. This does not change Local Interpretation labels or gates.</p>
+          <table class="data"><thead><tr><th>Level</th><th>Segment</th><th>City-relative interpretation</th><th>City tape</th><th>12w breadth</th><th>Persisted weeks</th><th>Stability</th><th>Sample</th><th>Delta</th><th>Excluded</th></tr></thead>
+          <tbody><tr><td>council</td><td>Banyule</td><td>Banyule is broadly aligned with the city average</td><td>weak / stable</td><td>broad cooling</td><td>4</td><td>stable</td><td>55</td><td>-1.7%</td><td></td></tr><tr><td>council</td><td>Brimbank</td><td>Brimbank is more resilient than the city average</td><td>weak / stable</td><td>broad cooling</td><td>8</td><td>stable</td><td>107</td><td>+10.2%</td><td></td></tr><tr><td>council</td><td>Casey</td><td>Casey is softer than the city average</td><td>weak / stable</td><td>broad cooling</td><td>8</td><td>stable</td><td>53</td><td>-9.0%</td><td></td></tr><tr><td>council</td><td>Darebin</td><td>Darebin is broadly aligned with the city average</td><td>weak / stable</td><td>broad cooling</td><td>5</td><td>stable</td><td>158</td><td>+0.2%</td><td></td></tr><tr><td>council</td><td>Glen Eira</td><td>Glen Eira is broadly aligned with the city average</td><td>weak / stable</td><td>broad cooling</td><td>4</td><td>stable</td><td>184</td><td>+1.5%</td><td></td></tr><tr><td>council</td><td>Greater Dandenong</td><td>Greater Dandenong is more resilient than the city average</td><td>weak / stable</td><td>broad cooling</td><td>4</td><td>stable</td><td>74</td><td>+7.7%</td><td></td></tr><tr><td>council</td><td>Kingston</td><td>Kingston is broadly aligned with the city average</td><td>weak / stable</td><td>broad cooling</td><td>4</td><td>stable</td><td>176</td><td>-2.5%</td><td></td></tr><tr><td>council</td><td>Knox</td><td>Knox is broadly aligned with the city average</td><td>weak / stable</td><td>broad cooling</td><td>6</td><td>stable</td><td>85</td><td>-4.6%</td><td></td></tr><tr><td>council</td><td>Manningham</td><td>Manningham is broadly aligned with the city average</td><td>weak / stable</td><td>broad cooling</td><td>5</td><td>stable</td><td>123</td><td>+1.9%</td><td></td></tr><tr><td>council</td><td>Moonee Valley</td><td>Moonee Valley is broadly aligned with the city average</td><td>weak / stable</td><td>broad cooling</td><td>8</td><td>stable</td><td>181</td><td>+2.5%</td><td></td></tr></tbody></table>
+          <p class="muted small">Diagnostic only: council×dwelling 161, suburb 971. Ineligible production-capable rows: council 37, dwelling 3.</p>
+        </div></div></section><section><h2><span class="n">11.</span> Data quality</h2><table class="kv"><tr><th>Owner interpretation period</th><td>May 2026</td></tr><tr><th>Representative analytical week</th><td>2026-05-30</td></tr><tr><th>Latest available analytical week</th><td>2026-06-20</td></tr><tr><th>Latest imported Domain week</th><td>2026-06-20</td></tr><tr><th>Newer diagnostic data</th><td>2026-06-06 to 2026-06-20 (diagnostic only)</td></tr><tr><th>Clean record count</th><td>348,422</td></tr><tr><th>Week range</th><td>2021-01-30 → 2026-06-06</td></tr><tr><th>Area found (all records)</th><td>20,447 of 348,422</td></tr><tr><th>Distance NA (all records)</th><td>45.1%</td></tr></table><p class="muted small">Row-level records do not fully reconcile to Domain city summaries; city totals/rates use the Domain summary, row-level data feeds composition and diagnostics. Area/distance coverage above is all-record context (rich enrichment targets sold transactions).</p><p class="muted small"><strong>Input warnings:</strong></p><ul class="lims"><li>none</li></ul></section><section><h2><span class="n">12.</span> Framework status</h2><table class="data"><thead><tr><th>Layer</th><th>Status</th><th>Current implementation</th><th>Next objective</th></tr></thead><tbody><tr><td>1. Market Tape</td><td><span class="chip">Shipped</span></td><td>Domain-summary regime + 4/8/12-week persistence (v1.2).</td><td>Validate over repeated weeks.</td></tr><tr><td>2. Supply &amp; liquidity</td><td><span class="chip">Partial (auction-segment v0.2)</span></td><td>Layer 2 v0.2 — Auction Supply &amp; Liquidity (volume, pass-in, withdrawal, recurrence bands).</td><td>A licensed whole-market listings/DOM source for v1.</td></tr><tr><td>3. Demand participation</td><td><span class="chip">Partial</span></td><td>FHB national fallback only.</td><td>Add NSW/VIC ABS state rows.</td></tr><tr><td>4. Price Condition / confirmation</td><td><span class="chip">Shipped (auction-market V1)</span></td><td>Sold-auction medians plus constant-mix 4/8/12-week confirmation; no price score.</td><td>Broaden beyond sold-auction prices only after methodology approval.</td></tr><tr><td>5. Breadth &amp; local modifiers</td><td><span class="chip">Shipped</span></td><td>Council / dwelling / council×dwelling breadth + relative modifiers.</td><td>—</td></tr><tr><td>6. Structural suitability</td><td><span class="chip">Deferred</span></td><td>Station/area/geocode collected, kept out of the signal layer.</td><td>v2 decision.</td></tr></tbody></table></section><section><h2><span class="n">13.</span> How to read this</h2><span id="how-to-read"></span><ul class="lims"><li><strong>Source hierarchy:</strong> Domain city summaries are authoritative for city totals/rates; year-split row records feed composition, breadth, sold-price and recurrence diagnostics and never reconstruct city totals.</li><li><strong>City-first:</strong> the metro regime is primary; council/dwelling/suburb observations are relative modifiers.</li><li><strong>Price Condition</strong> is primary confirmation evidence and uses disclosed sold-auction prices with a constant-mix adjustment.</li><li><strong>Supply/Liquidity</strong> decomposes auction mechanics; where no formal label exists, values remain descriptive.</li><li><strong>Breadth</strong> shows distribution and localisation evidence (eligible vs excluded; unweighted and volume-weighted).</li><li><strong>City Assessment</strong> applies the ordered qualitative rule table to Market Tape, Price Condition, and Breadth; it has no hidden score or weights.</li><li><strong>No master score</strong> and <strong>no suburb league tables</strong>: combining layers into one number would hide the evidence each layer carries.</li></ul><p class="muted small">Full term glossary (repository copy): docs/how_to_read_market_review.md. Methodology files: docs/market_tape_methodology.md, docs/price_confirmation_methodology.md, docs/supply_liquidity_methodology.md, docs/methodologies.md.</p></section><section><h2><span class="n">14.</span> Build and provenance</h2><table class="kv"><tr><th>Generated</th><td>2026-07-10T06:59:20+00:00</td></tr><tr><th>Owner interpretation week</th><td>2026-05-30</td></tr><tr><th>Latest available analytical week</th><td>2026-06-20</td></tr><tr><th>Builder version</th><td>unified_review v0.3</td></tr></table><p class="muted small">Input files consumed (read-only):</p><table class="data tiny"><thead><tr><th>Input</th><th>Path</th></tr></thead><tbody><tr><td>tape</td><td>data/processed/market_tape_city_weekly.csv</td></tr><tr><td>breadth</td><td>data/processed/market_tape_breadth_weekly.csv</td></tr><tr><td>price</td><td>data/processed/price_confirmation_latest.csv</td></tr><tr><td>price_condition</td><td>data/processed/price_condition_latest.csv</td></tr><tr><td>price_condition_weekly</td><td>data/processed/price_condition_weekly.csv</td></tr><tr><td>city_assessment</td><td>data/processed/city_assessment_latest.csv</td></tr><tr><td>city_assessment_weekly</td><td>data/processed/city_assessment_weekly.csv</td></tr><tr><td>supply</td><td>data/processed/supply_liquidity_weekly_city.csv</td></tr><tr><td>supply_dwelling</td><td>data/processed/supply_liquidity_weekly_dwelling.csv</td></tr><tr><td>outcomes</td><td>data/processed/auction_outcomes_weekly_city.csv</td></tr><tr><td>local</td><td>data/processed/local_interpretation_latest.csv</td></tr><tr><td>results</td><td>data/input/auction_results.csv</td></tr><tr><td>fhb</td><td>data/reference/fhb_participation.csv</td></tr><tr><td>local_weekly</td><td>data/processed/local_interpretation_weekly.csv</td></tr></tbody></table></section>
+<p class="foot">Generated by <code>scripts/build_property_market_review.py</code> from existing analytical outputs; no layer is recomputed here.</p>
+</div></body></html>

@@ -34,6 +34,16 @@ body {
   background: #ffffff;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-actions a.primary-button {
+  text-decoration: none;
+}
+
 h1,
 h2,
 h3,
@@ -72,6 +82,10 @@ main {
   align-items: end;
 }
 
+.wide-control {
+  grid-column: span 2;
+}
+
 label {
   display: grid;
   gap: 6px;
@@ -95,6 +109,30 @@ select,
 input {
   width: 100%;
   padding: 8px 10px;
+}
+
+select[multiple] {
+  min-height: 112px;
+  overflow: auto;
+}
+
+@media (max-width: 720px) {
+  .wide-control {
+    grid-column: auto;
+  }
+
+  .council-map-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .council-map-canvas,
+  .council-map-canvas svg {
+    min-height: 320px;
+  }
+
+  .map-legend {
+    justify-content: flex-start;
+  }
 }
 
 button {
@@ -549,6 +587,258 @@ button {
   padding: 0;
 }
 
+.council-map {
+  padding: 14px;
+}
+
+.council-map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 0.28fr);
+  gap: 12px;
+}
+
+.council-map-canvas {
+  position: relative;
+  min-height: 380px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #e7eff2;
+}
+
+.council-map-canvas svg {
+  display: block;
+  width: 100%;
+  min-height: 380px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.council-map-canvas svg:active {
+  cursor: grabbing;
+}
+
+.council-map-toolbar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.map-layer-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.council-map-toolbar button,
+.map-layer-toggle button {
+  min-width: 34px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: #2f3d43;
+  font-size: 12px;
+  font-weight: 760;
+}
+
+.map-layer-toggle button.active {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.map-background {
+  fill: #e7eff2;
+}
+
+.council-map-area {
+  stroke: rgba(255, 255, 255, 0.86);
+  stroke-width: 0.42;
+  cursor: pointer;
+  opacity: 0.92;
+  transition: opacity 120ms ease, stroke-width 120ms ease;
+  vector-effect: non-scaling-stroke;
+}
+
+.council-map-area:hover,
+.council-map-area:focus,
+.council-map-area.hover-linked,
+.council-map-area.selected {
+  opacity: 1;
+  stroke: #18252b;
+  stroke-width: 1.25;
+  outline: none;
+}
+
+.council-map-area.strong,
+.council-map-row.strong strong {
+  fill: #2f7d57;
+  color: #2f7d57;
+}
+
+.council-map-area.balanced,
+.council-map-row.balanced strong {
+  fill: #287d89;
+  color: #287d89;
+}
+
+.council-map-area.soft,
+.council-map-row.soft strong {
+  fill: #b66a1b;
+  color: #b66a1b;
+}
+
+.council-map-area.thin,
+.council-map-row.thin strong {
+  fill: #9caab0;
+  color: #66737a;
+}
+
+.council-map-area.no-data {
+  fill: #dce6ea;
+  stroke: rgba(128, 148, 157, 0.52);
+  stroke-width: 0.34;
+  opacity: 0.82;
+}
+
+.council-map-area.context-only {
+  fill: #edf3f5;
+  stroke: rgba(141, 160, 168, 0.46);
+  stroke-width: 0.28;
+  cursor: default;
+  opacity: 0.75;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  color: #4b5960;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(23, 33, 38, 0.2);
+  border-radius: 3px;
+}
+
+.legend-swatch.strong {
+  background: #2f7d57;
+}
+
+.legend-swatch.balanced {
+  background: #287d89;
+}
+
+.legend-swatch.soft {
+  background: #b66a1b;
+}
+
+.legend-swatch.thin {
+  background: #9caab0;
+}
+
+.council-map-list {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.map-list-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 760;
+  text-transform: uppercase;
+}
+
+.council-map-hover {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafb;
+}
+
+.council-map-hover strong {
+  font-size: 16px;
+}
+
+.council-map-hover small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.council-map-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  min-height: 46px;
+  padding: 8px 10px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.council-map-row span,
+.council-map-row small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.council-map-row span {
+  color: #2e3c42;
+  font-size: 12px;
+  font-weight: 760;
+}
+
+.council-map-row strong {
+  grid-row: span 2;
+  align-self: center;
+  font-size: 15px;
+}
+
+.council-map-row small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.council-map-row:hover,
+.council-map-row.selected {
+  border-color: var(--blue);
+  background: #f2f6fb;
+}
+
 .map-wrap {
   height: 430px;
   padding: 14px;
@@ -726,7 +1016,11 @@ button {
 
 .table-wrap {
   width: 100%;
+
   overflow-x: auto;
+  overflow-y: auto;
+
+  max-height: 320px;
 }
 
 table {
@@ -738,6 +1032,13 @@ table {
 
 .record-category table {
   min-width: 1320px;
+}
+
+.record-category thead th {
+  position: sticky;
+  top: 0;
+  background: #fbfcfc;
+  z-index: 5;
 }
 
 th,
@@ -915,3 +1216,35 @@ tbody tr:hover td {
     height: 330px;
   }
 }
+
+/* ---- V1 Market Overview (city-first six-layer summary; rendered by the overview script) ---- */
+.mo-nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 4px; }
+.mo-nav a { text-decoration: none; font-size: 13px; font-weight: 600; color: #1f3b57;
+  background: #eef2f4; border: 1px solid #d4dbdf; border-radius: 999px; padding: 5px 12px; }
+.mo-nav a:hover { background: #e2e9ec; }
+.mo-twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .mo-twocol { grid-template-columns: 1fr; } }
+.mo-citycol h3 { font-size: 16px; margin: 6px 0; }
+.mo-box { border: 1px solid #d4dbdf; border-radius: 8px; padding: 10px 12px; margin: 8px 0; background: #fcfdfd; }
+.mo-box h4 { font-size: 13px; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: baseline; }
+.mo-auth { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #5f6c73; }
+.mo-kv { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 2px 0; border-bottom: 1px dotted #e4e9eb; }
+.mo-kv:last-child { border-bottom: none; }
+.mo-k { color: #46535a; } .mo-v { text-align: right; font-weight: 600; }
+.mo-dim { color: #5f6c73; font-size: 12px; } .mo-secondary { font-style: italic; }
+.mo-interp { font-size: 12.5px; margin: 6px 0 2px; }
+.mo-trace { margin: 6px 0 6px 18px; padding: 0; font-size: 12px; color: #46535a; }
+.mo-trace li { margin: 2px 0; }
+.mo-na { color: #8a5a1e; font-size: 12.5px; }
+.mo-regime { margin-bottom: 6px; }
+.mo-badge { display: inline-block; font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 6px; color: #fff; background: #5f6c73; }
+.mo-badge.mo-strong { background: #1f8a4c; } .mo-badge.mo-balanced { background: #2457a6; }
+.mo-badge.mo-soft { background: #b66a1b; } .mo-badge.mo-weak { background: #b5341f; }
+.mo-badge.mo-unknown { background: #79868d; }
+.mo-banner { background: #fbf0e7; border: 1px solid #e6c9a8; border-radius: 6px; padding: 7px 11px; font-size: 12.5px; color: #8a5a1e; margin: 6px 0; }
+.mo-warn-chip { background: #fbf0e7; border: 1px solid #e6c9a8; border-radius: 5px; padding: 0 6px; font-size: 11px; color: #8a5a1e; }
+.mo-status { background: #eef2f4; border-radius: 5px; padding: 1px 7px; font-size: 11.5px; font-weight: 600; }
+.mo-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.mo-table th, .mo-table td { border: 1px solid #d4dbdf; padding: 4px 7px; text-align: left; }
+.mo-table th { background: #eef2f4; }
+.mo-warnlist { margin: 4px 0 0 16px; font-size: 12px; color: #8a5a1e; }
